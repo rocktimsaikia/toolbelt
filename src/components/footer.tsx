@@ -27,7 +27,7 @@ export default function Footer() {
       </nav>
       <p>
         <a
-          href="https://github.com/rocktimsaikia/toolbox"
+          href="https://github.com/rocktimsaikia/toolbelt"
           target="_blank"
           rel="noopener noreferrer"
           className={linkClass}

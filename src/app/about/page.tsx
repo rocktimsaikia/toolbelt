@@ -43,7 +43,7 @@ export default function AboutPage() {
           it.
         </li>
         <li>
-          <strong>Open source.</strong> The code is public on{" "}
+          <strong>Source available.</strong> The code is public on{" "}
           <a href={siteConfig.links.github} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
