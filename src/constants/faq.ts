@@ -456,7 +456,163 @@ const WORD_COUNTER_FAQ: Faq[] = [
   },
 ];
 
+// Shared by every JSON-to-language page, after the language-specific questions
+const codegenPrivacyFaq = (language: string): Faq => ({
+  question: `Is my JSON sent to a server to make the ${language} code?`,
+  answer: `No. The ${language} code is generated in your browser with the open-source quicktype library, which loads the first time you use the tool. Your JSON never leaves your device, so it is safe to paste real API responses.`,
+});
+
+const JSON_TO_GO_FAQ: Faq[] = [
+  {
+    question: "How do I convert JSON to a Go struct?",
+    answer:
+      "Paste a JSON sample into the input box. The Go structs appear on the right, with a json tag on every field and a separate struct for each nested object. Set the name of the top-level struct in the Root type box, then copy the code into your package.",
+  },
+  {
+    question: "Why are some fields pointers with omitempty?",
+    answer:
+      "Those keys are missing from some of the objects in an array. A pointer lets you tell a missing value (nil) apart from a zero value such as 0 or false, and omitempty leaves the field out when you marshal the struct back to JSON.",
+  },
+  {
+    question: "Why is a field typed interface{}?",
+    answer:
+      "Its value is null in the sample, so there is no way to tell what type it really holds. Change it to the real type, usually a pointer such as *string, once you know it. On Go 1.18 and later you can also write any instead of interface{}.",
+  },
+  {
+    question: "Does it handle dates?",
+    answer:
+      'Yes. Strings in ISO 8601 format, such as "2026-01-26T19:06:43Z", become time.Time, which encoding/json parses automatically. Strings that are not recognized as dates stay string.',
+  },
+  codegenPrivacyFaq("Go"),
+];
+
+const JSON_TO_CSHARP_FAQ: Faq[] = [
+  {
+    question: "How do I convert JSON to a C# class?",
+    answer:
+      "Paste a JSON sample into the input box and the C# classes appear on the right, one per object. Copy them into your project and deserialize with JsonSerializer.Deserialize<T>(json). Set the name of the top-level class in the Root type box.",
+  },
+  {
+    question: "Does it work with System.Text.Json or Newtonsoft.Json?",
+    answer:
+      'The attributes are for System.Text.Json, the serializer built into .NET Core 3.0 and later. For Newtonsoft.Json, replace [JsonPropertyName("key")] with [JsonProperty("key")] and the using lines with Newtonsoft.Json.',
+  },
+  {
+    question: "Why does every property have a JsonPropertyName attribute?",
+    answer:
+      "C# properties are named in PascalCase, while JSON keys are usually camelCase or snake_case. The attribute ties each property to its exact key, so deserialization works without changing serializer options.",
+  },
+  {
+    question: "Why are some properties nullable, like bool?",
+    answer:
+      "Those keys are missing from some of the objects in an array, so the property needs to hold null when the key is absent. They also get a JsonIgnore attribute so null values are left out when you serialize again.",
+  },
+  codegenPrivacyFaq("C#"),
+];
+
+const JSON_TO_JAVA_FAQ: Faq[] = [
+  {
+    question: "How do I convert JSON to a Java class?",
+    answer:
+      "Paste a JSON sample into the input box. You get one Java class per object, with private fields, getters, and setters. Each class starts with a comment naming its file, such as // Customer.java, so you can split them into separate files.",
+  },
+  {
+    question: "Can I use the classes with Jackson or Gson?",
+    answer:
+      "Yes. The classes have no library annotations, so they work with either. Jackson reads camelCase JSON into them directly; for snake_case keys, set PropertyNamingStrategies.SNAKE_CASE on your ObjectMapper or add @JsonProperty to the fields.",
+  },
+  {
+    question: "Why are some fields Double or Boolean instead of double or boolean?",
+    answer:
+      "Those keys are missing from some of the objects in an array. A boxed type can be null, which tells you the key was absent, while a primitive would silently default to 0 or false.",
+  },
+  {
+    question: "Can it generate records or Lombok classes?",
+    answer:
+      "Not yet; the output is classic POJOs with getters and setters. The field list is still a quick start: keep the fields and turn them into a record, or delete the accessors and add Lombok's @Data.",
+  },
+  codegenPrivacyFaq("Java"),
+];
+
+const JSON_TO_PYDANTIC_FAQ: Faq[] = [
+  {
+    question: "How do I convert JSON to a Pydantic model?",
+    answer:
+      "Paste a JSON sample into the input box and the Pydantic models appear on the right, one BaseModel class per object. Copy them into a .py file and load your data with YourModel.model_validate(data) or model_validate_json(text).",
+  },
+  {
+    question: "Does it work with Pydantic v1 or v2?",
+    answer:
+      "The generated classes are plain BaseModel subclasses with type hints, which both versions accept. The model_validate method and ConfigDict used in the guide are Pydantic v2; in v1, use parse_obj and an inner Config class instead.",
+  },
+  {
+    question: "Why do camelCase keys not load into the model?",
+    answer:
+      "Field names are written in snake_case, so a key like lastLogin becomes last_login. Add model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True) to the model so Pydantic maps the camelCase keys to the fields.",
+  },
+  {
+    question: "Can I use the models with FastAPI?",
+    answer:
+      "Yes. FastAPI uses Pydantic models for request bodies and responses, so you can use a generated model as a parameter type or as response_model. Review the types first, especially fields that were null in the sample.",
+  },
+  codegenPrivacyFaq("Python"),
+];
+
+const JSON_TO_ZOD_FAQ: Faq[] = [
+  {
+    question: "How do I generate a Zod schema from JSON?",
+    answer:
+      "Paste a JSON sample into the input box. The Zod schemas appear on the right, one per object, each followed by its inferred TypeScript type. Set the name of the top-level schema in the Root type box, then copy the code into your project.",
+  },
+  {
+    question: "Does it work with Zod 3 and Zod 4?",
+    answer:
+      'Yes. The output imports Zod with import * as z from "zod" and uses z.object, z.array, .optional(), and z.coerce.date(), which both versions support.',
+  },
+  {
+    question: "Why use a Zod schema instead of a TypeScript interface?",
+    answer:
+      "An interface only exists at compile time, so it cannot catch an API that returns something unexpected. A Zod schema checks the data at runtime, and z.infer gives you the matching type for free, so you get both from one definition.",
+  },
+  {
+    question: "Why is a field z.null()?",
+    answer:
+      "Its value is null in the sample, so the real type is unknown. Change it to something like z.string().nullable() once you know what it holds.",
+  },
+  codegenPrivacyFaq("Zod"),
+];
+
+const JSON_TO_RUST_FAQ: Faq[] = [
+  {
+    question: "How do I convert JSON to a Rust struct?",
+    answer:
+      "Paste a JSON sample into the input box and the Rust structs appear on the right, each deriving Serialize and Deserialize. Add serde (with the derive feature) and serde_json to Cargo.toml, then parse with serde_json::from_str.",
+  },
+  {
+    question: "How are camelCase JSON keys handled?",
+    answer:
+      'Fields are always written in snake_case. When the JSON keys are camelCase, the struct gets #[serde(rename_all = "camelCase")], so Serde maps each key to its field without a rename on every field.',
+  },
+  {
+    question: "Why is a field Option<serde_json::Value>?",
+    answer:
+      "Its value is null in the sample, so the real type is unknown. Replace serde_json::Value with the type you expect, such as Option<String>.",
+  },
+  {
+    question: "Are dates parsed into chrono types?",
+    answer:
+      "No, date strings stay String so the code builds with only serde and serde_json. To parse them, add chrono with its serde feature and change the field to DateTime<Utc>.",
+  },
+  codegenPrivacyFaq("Rust"),
+];
+
 export const Faqs: Record<Slug, Faq[]> = {
+  "json-to-go": JSON_TO_GO_FAQ,
+  "json-to-csharp": JSON_TO_CSHARP_FAQ,
+  "json-to-java": JSON_TO_JAVA_FAQ,
+  "json-to-pydantic": JSON_TO_PYDANTIC_FAQ,
+  "json-to-zod": JSON_TO_ZOD_FAQ,
+  "json-to-rust": JSON_TO_RUST_FAQ,
   "whats-my-ip": WHATS_MY_IP_FAQ,
   "password-generator": PASSWORD_GENERATOR_FAQ,
   "json-to-ts": JSON_TO_TYPES_FAQ,

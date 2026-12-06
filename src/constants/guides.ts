@@ -16,6 +16,260 @@ export type Guide = {
 
 // Long-form copy rendered under each tool. Keep claims true to what the tool actually does.
 export const GUIDES: Partial<Record<Slug, Guide>> = {
+  "json-to-go": {
+    intro:
+      "Writing Go structs for an API response by hand means typing every field twice: once as a Go name and once as a json tag. Paste a sample response here and get the structs, with tags, nested types, and Go's type names already filled in.",
+    sections: [
+      {
+        heading: "How JSON maps to Go",
+        list: [
+          {
+            term: "Objects.",
+            text: "Each object becomes a named struct, and nested objects get their own struct that the parent refers to.",
+          },
+          {
+            term: "Field names.",
+            text: "Keys become exported Go names, so full_name becomes FullName and id becomes ID, with the original key kept in the json tag so encoding/json matches it.",
+          },
+          {
+            term: "Numbers.",
+            text: "Whole numbers become int64 and decimals become float64.",
+          },
+          {
+            term: "Dates.",
+            text: 'Strings in ISO 8601 format, such as "2026-01-26T19:06:43Z", become time.Time, and the "time" import is added.',
+          },
+          {
+            term: "null.",
+            text: "A null value becomes interface{}, because a single null says nothing about the real type. Change it to a pointer such as *string once you know what the field holds.",
+          },
+        ],
+      },
+      {
+        heading: "Optional fields",
+        paragraphs: [
+          "When the objects in an array do not all have the same keys, the keys that some objects lack become pointer fields with omitempty in the tag. That lets you tell a missing value (nil) apart from a zero value, and keeps the field out of the output when you marshal the struct again.",
+        ],
+        code: '{"id": 1, "orders": [{"id": 1, "total": 9.5}, {"id": 2}]}\n\n// becomes\n\ntype User struct {\n\tID     int64   `json:"id"`\n\tOrders []Order `json:"orders"`\n}\n\ntype Order struct {\n\tID    int64    `json:"id"`\n\tTotal *float64 `json:"total,omitempty"`\n}',
+      },
+      {
+        heading: "Using the structs",
+        paragraphs: [
+          "Paste the output into a .go file in your package and decode with json.Unmarshal(body, &repo) or json.NewDecoder(resp.Body).Decode(&repo). Set the root struct's name in the Root type box; nested structs are named after their keys.",
+          "Generated types are only as good as the sample. If a field can hold different types or is sometimes missing, paste a response that shows that, or adjust the struct afterwards.",
+        ],
+      },
+    ],
+  },
+  "json-to-csharp": {
+    intro:
+      "Turn a JSON sample into C# classes you can deserialize straight into. Each object becomes a class with properties named in PascalCase, and every property carries a JsonPropertyName attribute so System.Text.Json maps it to the original key.",
+    sections: [
+      {
+        heading: "What the generated classes look like",
+        list: [
+          {
+            term: "Classes.",
+            text: "One public partial class per object, so you can add methods in a separate file without touching the generated one.",
+          },
+          {
+            term: "Attributes.",
+            text: 'Each property has [JsonPropertyName("key")], which keeps camelCase or snake_case JSON keys working without changing serializer options.',
+          },
+          {
+            term: "Types.",
+            text: "Whole numbers become long, decimals become double, arrays become List<T>, and ISO 8601 date strings become DateTimeOffset.",
+          },
+          {
+            term: "null.",
+            text: "A field that is null in the sample becomes object. Change it to the real type, such as string?, when you know it.",
+          },
+        ],
+      },
+      {
+        heading: "Optional fields",
+        paragraphs: [
+          "When some objects in an array lack a key, its property becomes nullable, such as bool? or double?, and gets [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] so a missing value stays missing when you serialize again.",
+        ],
+        code: 'public partial class Item\n{\n    [JsonPropertyName("sku")]\n    public string Sku { get; set; }\n\n    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]\n    [JsonPropertyName("giftWrap")]\n    public bool? GiftWrap { get; set; }\n}',
+      },
+      {
+        heading: "Deserializing",
+        paragraphs: [
+          "Paste the classes into your project, then call JsonSerializer.Deserialize<Order>(json), or use ReadFromJsonAsync<Order>() on an HttpClient response. The classes sit in namespace App; rename it to match your project.",
+          "The attributes come from System.Text.Json, which ships with .NET Core 3.0 and later. If your project uses Newtonsoft.Json, replace JsonPropertyName with JsonProperty.",
+        ],
+      },
+    ],
+  },
+  "json-to-java": {
+    intro:
+      "Paste a JSON sample and get plain Java classes (POJOs) for it: private fields, getters and setters, and a separate class for every nested object. The output is plain Java with no library annotations, so it works with Jackson, Gson, or your own mapping code.",
+    sections: [
+      {
+        heading: "How JSON maps to Java",
+        list: [
+          {
+            term: "Classes.",
+            text: "Each object becomes a public class, and each class starts with a comment such as // Address.java so you can split the output into one file per class.",
+          },
+          {
+            term: "Types.",
+            text: "Whole numbers become long, decimals become double, arrays become List<T>, and ISO 8601 date strings become java.time.OffsetDateTime.",
+          },
+          {
+            term: "Optional fields.",
+            text: "A key that only some array items have uses a boxed type such as Double or Boolean, so it can be null when the key is missing.",
+          },
+          {
+            term: "null.",
+            text: "A field that is null in the sample becomes Object. Change it to the real type when you know it.",
+          },
+        ],
+      },
+      {
+        heading: "Field names and Jackson",
+        paragraphs: [
+          'Keys become camelCase fields, so firstName stays firstName and created_at becomes createdAt. Jackson matches camelCase JSON out of the box. For snake_case JSON, either add @JsonProperty("created_at") to the field, or set the naming strategy once:',
+        ],
+        code: "ObjectMapper mapper = new ObjectMapper()\n    .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)\n    .registerModule(new JavaTimeModule());\n\nCustomer customer = mapper.readValue(json, Customer.class);",
+        note: "JavaTimeModule (from jackson-datatype-jsr310) is needed for OffsetDateTime fields.",
+      },
+      {
+        heading: "Before you paste it in",
+        paragraphs: [
+          "The classes are in package com.example; change it to your own package. Set the root class name in the Root type box. If you use Lombok or Java records, the field list is still a quick starting point: keep the fields and drop the getters and setters.",
+        ],
+      },
+    ],
+  },
+  "json-to-pydantic": {
+    intro:
+      "Paste a JSON response and get Pydantic models for it: one BaseModel class per object, with Python type hints, nested models, and datetime fields for date strings. Validate the real data with WeatherReport.model_validate(data) and get typed attributes back.",
+    sections: [
+      {
+        heading: "How JSON maps to Pydantic",
+        list: [
+          {
+            term: "Objects.",
+            text: "Each object becomes a class that inherits from BaseModel. Nested models are defined first, so the file runs as is.",
+          },
+          {
+            term: "Types.",
+            text: "Whole numbers become int, decimals float, arrays list[T], and ISO 8601 date strings datetime.",
+          },
+          {
+            term: "Optional fields.",
+            text: "A key that only some array items have becomes, for example, total: float | None = None. Fields with defaults are moved after the required ones.",
+          },
+          {
+            term: "null.",
+            text: "A field that is null in the sample is typed None = None. Change it to the real type, such as str | None = None.",
+          },
+        ],
+        note: "The output uses Python 3.10 syntax (list[str] and X | None). On older Python, use List[str] and Optional[X] from typing.",
+      },
+      {
+        heading: "camelCase keys need aliases",
+        paragraphs: [
+          "Field names are written in snake_case. That matches snake_case JSON exactly, but a key such as lastLogin becomes last_login, which Pydantic will not find in the data on its own. If your JSON uses camelCase, add an alias generator to each model (or a shared base class):",
+        ],
+        code: "from pydantic import BaseModel, ConfigDict\nfrom pydantic.alias_generators import to_camel\n\n\nclass User(BaseModel):\n    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)\n\n    last_login: datetime | None = None",
+      },
+      {
+        heading: "Where it helps",
+        list: [
+          {
+            text: "Typing the response of a requests or httpx call in a script or service.",
+          },
+          { text: "Writing request and response models for a FastAPI endpoint." },
+          { text: "Validating JSON config or fixture files before a job uses them." },
+        ],
+      },
+    ],
+  },
+  "json-to-zod": {
+    intro:
+      "Paste a JSON sample and get a Zod schema for it, plus a TypeScript type inferred from each schema. Use the schema to validate data at runtime, such as an API response or form input, and the type everywhere else, so the two never drift apart.",
+    sections: [
+      {
+        heading: "What gets generated",
+        list: [
+          {
+            term: "One schema per object.",
+            text: "Nested objects get their own exported schema, such as TeamSchema, which the parent schema uses.",
+          },
+          {
+            term: "Inferred types.",
+            text: "Each schema is followed by export type Team = z.infer<typeof TeamSchema>, so you do not maintain a separate interface.",
+          },
+          {
+            term: "Optional fields.",
+            text: "A key that only some array items have gets .optional().",
+          },
+          {
+            term: "Dates.",
+            text: "ISO 8601 date strings become z.coerce.date(), which parses the string into a Date object.",
+          },
+        ],
+      },
+      {
+        heading: "Example",
+        code: '{"id": 1, "orders": [{"id": 1, "total": 9.5}, {"id": 2}]}\n\n// becomes\n\nexport const OrderSchema = z.object({\n    "id": z.number(),\n    "total": z.number().optional(),\n});\nexport type Order = z.infer<typeof OrderSchema>;',
+      },
+      {
+        heading: "Tightening the schema",
+        paragraphs: [
+          'A sample can only show the values it has, so review the schema before you rely on it. A field that is null in the sample becomes z.null(); change it to something like z.string().nullable(). Strings that should only take a few values, such as a plan name, can become z.enum(["free", "pro"]), and emails can use Zod\'s email check.',
+          'Validate with UserSchema.parse(data), which throws on bad input, or safeParse, which returns a result you can check. The import (import * as z from "zod") works with Zod 3 and Zod 4.',
+        ],
+      },
+    ],
+  },
+  "json-to-rust": {
+    intro:
+      "Paste a JSON sample and get Rust structs that Serde can deserialize it into. Each object becomes a struct with Serialize and Deserialize derived, and nested objects become their own structs.",
+    sections: [
+      {
+        heading: "How JSON maps to Rust",
+        list: [
+          {
+            term: "Structs.",
+            text: "Each object becomes a pub struct with Debug, Clone, Serialize, and Deserialize derived.",
+          },
+          {
+            term: "Field names.",
+            text: 'snake_case keys are used as they are. When the JSON uses camelCase, fields are written in snake_case and the struct gets #[serde(rename_all = "camelCase")], so Serde still matches the keys.',
+          },
+          {
+            term: "Types.",
+            text: "Whole numbers become i64, decimals f64, arrays Vec<T>, and strings String. Date strings stay String; switch to chrono's DateTime<Utc> with its serde feature if you want parsed dates.",
+          },
+          {
+            term: "Optional and null.",
+            text: "A key that only some array items have becomes Option<T>. A field that is null in the sample becomes Option<serde_json::Value> until you give it a real type.",
+          },
+        ],
+      },
+      {
+        heading: "Dependencies and usage",
+        paragraphs: ["Add Serde with its derive feature and serde_json to Cargo.toml:"],
+        code: '[dependencies]\nserde = { version = "1", features = ["derive"] }\nserde_json = "1"\n\n// then\nlet config: Config = serde_json::from_str(&json)?;',
+      },
+      {
+        heading: "Good uses",
+        list: [
+          { text: "Typing a JSON config file that your binary loads at startup." },
+          {
+            text: "Modeling API responses for reqwest, with .json::<T>() on the response.",
+          },
+          {
+            text: "Getting a first draft of structs for a large payload, then refining types.",
+          },
+        ],
+      },
+    ],
+  },
   "url-parser": {
     intro:
       "A single URL can hold a lot: which server to contact, which page to load, and a string of parameters that often includes tracking IDs, redirect targets, and encoded state. The URL Parser splits all of it into labelled rows, so you can read a link instead of squinting at it.",

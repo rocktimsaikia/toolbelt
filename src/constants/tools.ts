@@ -36,6 +36,66 @@ export const TOOLS = {
     category: "Convert",
     icon: "json",
   },
+  "json-to-go": {
+    name: "JSON to Go Struct",
+    seoTitle: "JSON to Go Struct Converter, With JSON Tags",
+    description: "Paste JSON, get Go structs with json tags",
+    seoDescription:
+      "Convert JSON to Go structs online, with json tags, nested types, time.Time for dates, and pointers for optional fields. Runs in your browser.",
+    slug: "json-to-go",
+    category: "Convert",
+    icon: "code",
+  },
+  "json-to-csharp": {
+    name: "JSON to C# Class",
+    seoTitle: "JSON to C# Class Generator for System.Text.Json",
+    description: "Paste JSON, get C# classes with JsonPropertyName",
+    seoDescription:
+      "Convert JSON to C# classes online, with JsonPropertyName attributes, List<T>, and nullable types for optional fields. Free and runs in your browser.",
+    slug: "json-to-csharp",
+    category: "Convert",
+    icon: "code",
+  },
+  "json-to-java": {
+    name: "JSON to Java Class",
+    seoTitle: "JSON to Java Class Generator (POJO) Online",
+    description: "Paste JSON, get Java POJOs with getters and setters",
+    seoDescription:
+      "Convert JSON to Java classes online: one POJO per object, with getters, setters, List<T>, and OffsetDateTime for dates. Free and runs in your browser.",
+    slug: "json-to-java",
+    category: "Convert",
+    icon: "code",
+  },
+  "json-to-pydantic": {
+    name: "JSON to Pydantic Model",
+    seoTitle: "JSON to Pydantic Model Generator for Python",
+    description: "Paste JSON, get Pydantic BaseModel classes",
+    seoDescription:
+      "Convert JSON to Pydantic models online, with nested BaseModel classes, datetime fields, and optional values set to None. Free and runs in your browser.",
+    slug: "json-to-pydantic",
+    category: "Convert",
+    icon: "code",
+  },
+  "json-to-zod": {
+    name: "JSON to Zod Schema",
+    seoTitle: "JSON to Zod Schema Generator Online, With Types",
+    description: "Paste JSON, get a Zod schema and its inferred type",
+    seoDescription:
+      "Convert JSON to a Zod schema online, with nested objects, optional fields, dates, and an inferred TypeScript type for each schema. Runs in your browser.",
+    slug: "json-to-zod",
+    category: "Convert",
+    icon: "code",
+  },
+  "json-to-rust": {
+    name: "JSON to Rust Struct",
+    seoTitle: "JSON to Rust Struct Generator with Serde",
+    description: "Paste JSON, get Rust structs with Serde derives",
+    seoDescription:
+      "Convert JSON to Rust structs online, with Serialize and Deserialize derives, Vec<T>, and Option<T> for optional fields. Free and runs in your browser.",
+    slug: "json-to-rust",
+    category: "Convert",
+    icon: "code",
+  },
   "numbers-to-words": {
     name: "Numbers to Words",
     seoTitle: "Numbers to Words Converter, Amount in Words",

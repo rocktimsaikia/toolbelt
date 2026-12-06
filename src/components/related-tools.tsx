@@ -1,4 +1,5 @@
 import ToolCard from "@/components/tool-card";
+import { codegenSlugs } from "@/constants/codegen";
 import { type Slug, TOOLS, tools } from "@/constants/tools";
 import Link from "next/link";
 
@@ -28,6 +29,14 @@ const COMPLEMENTARY_TOOLS: Partial<Record<Slug, Slug[]>> = {
   "url-parser": ["url-encoder-decoder", "database-url-parser", "jwt-decoder"],
   "numbers-to-words": ["rupees-in-words"],
   "rupees-in-words": ["numbers-to-words"],
+  "json-to-ts": ["json-to-zod", ...codegenSlugs.filter((s) => s !== "json-to-zod")],
+  // Each language page links the TypeScript page and its sibling languages
+  ...Object.fromEntries(
+    codegenSlugs.map((slug) => [
+      slug,
+      ["json-to-ts", ...codegenSlugs.filter((s) => s !== slug), "json-validator"],
+    ]),
+  ),
 };
 
 export default function RelatedTools({ slug }: { slug: Slug }) {

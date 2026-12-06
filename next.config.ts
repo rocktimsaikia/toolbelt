@@ -2,6 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  webpack(config, { isServer }) {
+    // quicktype-core imports fs only to read input files by path, which the browser
+    // tools never do (they pass JSON strings), so stub it out of client bundles
+    if (!isServer) {
+      config.resolve.fallback = { ...config.resolve.fallback, fs: false };
+    }
+    return config;
+  },
   async headers() {
     // Pages go through Next; static files get the same header from public/_headers
     return [
