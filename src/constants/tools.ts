@@ -111,7 +111,7 @@ export const TOOLS = {
     seoTitle: "Rupees in Words: Amount in Words for Cheques",
     description: "Write a rupee amount in words, cheque style",
     seoDescription:
-      "Convert an amount in Indian rupees to words for cheques, invoices, and forms, with lakh and crore, paise, and cheque-style wording. Free and instant.",
+      "Convert an amount in Indian rupees to words for cheques and invoices: lakh and crore, paise, Hindi wording, and the same amount in millions. Free and instant.",
     slug: "rupees-in-words",
     category: "Convert",
     icon: "rupee",

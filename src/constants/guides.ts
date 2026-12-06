@@ -1456,6 +1456,35 @@ export const GUIDES: Partial<Record<Slug, Guide>> = {
         ],
       },
       {
+        heading: "Lakh and crore in millions",
+        paragraphs: [
+          "1 lakh is 100 thousand, 10 lakh is 1 million, 1 crore is 10 million, and 100 crore is 1 billion. The In millions row writes the amount with the international system for invoices and contracts read outside South Asia, and the Short form row gives the spoken version both ways, such as ₹12.5 lakh (₹1.25 million). The short form is cut, never rounded up, so ₹99,99,999 shows as 99.99 lakh rather than 1 crore.",
+        ],
+      },
+      {
+        heading: "In Hindi",
+        paragraphs: [
+          'Cheques in Hindi put रुपये after the number and end with मात्र, the Hindi for "only", such as बारह लाख पचास हज़ार रुपये मात्र. Banks accept the amount in Hindi or English, as long as the words and the figures match.',
+        ],
+      },
+      {
+        heading: "Writing it on a cheque",
+        list: [
+          {
+            text: 'Start the words right next to the printed "Rupees" and leave no gaps, so nothing can be squeezed in.',
+          },
+          {
+            text: 'Draw a line through any space left after "Only".',
+          },
+          {
+            text: "In the figures box, write the amount with commas and end it with /-, such as 12,50,000/-, when there are no paise.",
+          },
+          {
+            text: "If the words and figures don't match, the bank can return the cheque. Write a new one rather than correcting it.",
+          },
+        ],
+      },
+      {
         heading: "Example",
         code: "12,50,000.75\n\n// in words\n\nRupees Twelve Lakh Fifty Thousand and Seventy Five Paise Only",
       },

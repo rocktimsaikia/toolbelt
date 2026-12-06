@@ -188,7 +188,8 @@ const DATABASE_URL_PARSER_FAQ: Faq[] = [
       "Parsing happens entirely in your browser and nothing is sent anywhere. The password is hidden on screen until you click Show, so it stays private if you are sharing your screen.",
   },
   {
-    question: "How do I convert a Postgres URL to a libpq connection string or environment variables?",
+    question:
+      "How do I convert a Postgres URL to a libpq connection string or environment variables?",
     answer:
       "Paste the URL and scroll to Use it in other clients. It writes the libpq keyword string (host=... port=... dbname=... user=...), the matching PGHOST, PGPORT, PGDATABASE, PGUSER, and PGPASSWORD variables, and a JDBC URL, quoting values that contain spaces or quotes.",
   },
@@ -898,6 +899,21 @@ export const Faqs: Record<Slug, Faq[]> = {
       question: "What is the largest amount it converts?",
       answer:
         "Anything below ₹1,00,000 crore (one lakh crore), which covers any amount you would write on a cheque.",
+    },
+    {
+      question: "How do I write the amount in words in Hindi?",
+      answer:
+        "The In Hindi row gives the cheque wording in Hindi, with रुपये after the number and मात्र (only) at the end, such as पांच सौ रुपये मात्र for ₹500. Paise are joined with और, as in बारह लाख पचास हज़ार रुपये और पचहत्तर पैसे मात्र.",
+    },
+    {
+      question: "How many million is 1 lakh, and how many is 1 crore?",
+      answer:
+        "1 lakh is 100 thousand (0.1 million) and 1 crore is 10 million. So 12.5 lakh is 1.25 million, and 100 crore is 1 billion. The Short form row shows both for the amount you type.",
+    },
+    {
+      question: "Which wording should I use on an invoice for a client abroad?",
+      answer:
+        "Use the In millions row, which writes the same rupee amount with million and billion, such as Rupees One Million Two Hundred Fifty Thousand Only. Readers outside South Asia may not know lakh and crore.",
     },
   ],
   "json-formatter": [

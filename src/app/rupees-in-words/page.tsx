@@ -7,9 +7,12 @@ import { TOOLS } from "@/constants/tools";
 import { type RupeeAmount, rupeesInWords } from "@/lib/rupees.ts";
 import { useState } from "react";
 
-const ROWS: { key: keyof RupeeAmount; label: string }[] = [
+const ROWS: { key: keyof RupeeAmount; label: string; lang?: string }[] = [
   { key: "words", label: "In words" },
   { key: "figures", label: "In figures" },
+  { key: "hindi", label: "In Hindi", lang: "hi" },
+  { key: "international", label: "In millions (international)" },
+  { key: "short", label: "Short form" },
 ];
 
 function convert(input: string): { amount?: RupeeAmount; error?: string } {
@@ -47,18 +50,25 @@ export default function RupeesInWords() {
 
       {amount && (
         <dl className="mt-8 flex flex-col gap-6">
-          {ROWS.map(({ key, label }) => (
-            <div key={key}>
-              {/* Same row as PanelHeader, kept as dt/dd for the label-value list */}
-              <div className="mb-2 flex min-h-11 items-end justify-between gap-2 lg:min-h-9">
-                <dt className="text-base font-semibold lg:text-lg">{label}</dt>
-                <Clipboard text={amount[key]} />
+          {ROWS.map(({ key, label, lang }) => {
+            const value = amount[key];
+            if (!value) return null;
+            return (
+              <div key={key}>
+                {/* Same row as PanelHeader, kept as dt/dd for the label-value list */}
+                <div className="mb-2 flex min-h-11 items-end justify-between gap-2 lg:min-h-9">
+                  <dt className="text-base font-semibold lg:text-lg">{label}</dt>
+                  <Clipboard text={value} />
+                </div>
+                <dd
+                  lang={lang}
+                  className={`rounded border border-border bg-muted p-3 text-foreground ${lang ? "text-base" : "font-mono text-sm"}`}
+                >
+                  {value}
+                </dd>
               </div>
-              <dd className="rounded border border-border bg-muted p-3 font-mono text-sm text-foreground">
-                {amount[key]}
-              </dd>
-            </div>
-          ))}
+            );
+          })}
         </dl>
       )}
     </div>
