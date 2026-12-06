@@ -1,7 +1,30 @@
+import Link from "next/link";
+
+const PAGES = [
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+];
+
 export default function Footer() {
   const linkClass = "font-medium text-foreground hover:underline underline-offset-4";
   return (
-    <footer className="row-start-3 flex justify-center text-sm text-muted-foreground">
+    <footer className="row-start-3 flex flex-col items-center gap-3 text-sm text-muted-foreground">
+      <nav aria-label="Site">
+        <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+          {PAGES.map(({ href, label }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="inline-flex min-h-11 items-center hover:text-foreground"
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <p>
         <a
           href="https://github.com/rocktimsaikia/toolbox"

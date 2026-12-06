@@ -23,5 +23,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     // Tools pages
     ...tools,
+    // Trust pages: low priority, but crawlable for AdSense review
+    ...["/about", "/contact", "/privacy", "/terms"].map((path) => ({
+      url: `${BASE_URL}${path}`,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
   ];
 }
