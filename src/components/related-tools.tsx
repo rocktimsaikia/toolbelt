@@ -2,17 +2,51 @@ import ToolCard from "@/components/tool-card";
 import { type Slug, TOOLS, tools } from "@/constants/tools";
 import Link from "next/link";
 
-const MIN_LINKS = 3;
+const MIN_LINKS = 6;
+
+// Complementary cross-links surfaced first so closely related tools reinforce each other
+const COMPLEMENTARY_TOOLS: Partial<Record<Slug, Slug[]>> = {
+  "unix-timestamp-converter": ["epoch-converter", "cron-expression-generator"],
+  "epoch-converter": ["unix-timestamp-converter", "cron-expression-generator"],
+  "cron-expression-generator": ["unix-timestamp-converter", "epoch-converter"],
+  "json-formatter": ["json-validator", "json-minifier", "json-to-ts", "json-to-yaml"],
+  "json-validator": ["json-formatter", "json-minifier", "json-to-ts"],
+  "json-minifier": ["json-formatter", "json-validator"],
+  "uuid-generator": ["guid-generator", "password-generator", "hash-generator"],
+  "guid-generator": ["uuid-generator", "password-generator"],
+  "hash-generator": [
+    "md5-generator",
+    "sha1-generator",
+    "sha256-generator",
+    "sha512-generator",
+  ],
+  "md5-generator": ["hash-generator", "sha256-generator", "sha1-generator"],
+  "sha1-generator": ["hash-generator", "sha256-generator", "md5-generator"],
+  "sha256-generator": ["hash-generator", "sha512-generator", "md5-generator"],
+  "sha512-generator": ["hash-generator", "sha256-generator"],
+  "url-encoder-decoder": ["url-parser", "base64-converter", "html-escape"],
+  "url-parser": ["url-encoder-decoder", "database-url-parser", "jwt-decoder"],
+  "numbers-to-words": ["rupees-in-words"],
+  "rupees-in-words": ["numbers-to-words"],
+};
 
 export default function RelatedTools({ slug }: { slug: Slug }) {
   const { category } = TOOLS[slug];
   const others = tools.filter((tool) => tool.slug !== slug && !("hide" in tool));
-  const sameCategory = others.filter((tool) => tool.category === category);
-  // Small categories (Web has two tools) get topped up from the rest of the list
-  const related = [
-    ...sameCategory,
-    ...others.filter((tool) => tool.category !== category),
-  ].slice(0, Math.max(sameCategory.length, MIN_LINKS));
+  const preferredSlugs = new Set(COMPLEMENTARY_TOOLS[slug] ?? []);
+  const preferred = (COMPLEMENTARY_TOOLS[slug] ?? [])
+    .map((s) => others.find((t) => t.slug === s))
+    .filter((t): t is (typeof others)[number] => Boolean(t));
+  const sameCategory = others.filter(
+    (tool) => tool.category === category && !preferredSlugs.has(tool.slug),
+  );
+  const rest = others.filter(
+    (tool) => tool.category !== category && !preferredSlugs.has(tool.slug),
+  );
+  const related = [...preferred, ...sameCategory, ...rest].slice(
+    0,
+    Math.max(preferred.length + sameCategory.length, MIN_LINKS),
+  );
 
   return (
     <nav aria-labelledby="related-tools" className="mt-16 w-full max-w-2xl">

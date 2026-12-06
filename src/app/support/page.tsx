@@ -7,6 +7,7 @@ export const metadata = generateSeo({
   description:
     "All Toolbelt tools are free to use. If you find them useful, consider supporting development with a BuyMeACoffee membership.",
   path: "/support",
+  noIndex: true,
 });
 
 const SUPPORT_ITEMS = [

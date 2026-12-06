@@ -279,7 +279,7 @@ export const TOOLS = {
   },
   "unix-timestamp-converter": {
     name: "Timestamp to Date Converter",
-    seoTitle: "Timestamp to Date Converter: Seconds, ms, µs, ns and Back",
+    seoTitle: "Timestamp to Date Converter (Unix, ms, UTC)",
     description: "Timestamps to dates and back, in any unit",
     seoDescription:
       "Convert a Unix timestamp to a date in UTC and your time zone, or a date to a timestamp. Reads seconds, milliseconds, microseconds, and nanoseconds.",
