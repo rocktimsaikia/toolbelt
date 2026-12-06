@@ -212,8 +212,16 @@ export default function CronExpressionGenerator() {
   const preset = commonExamples.find((example) => example.expression === normalized);
 
   const valid = !!description && !error;
-  const runs = valid && now ? nextRuns(normalized, 6, now, zone === "utc") : [];
-  const timeZoneName = zone === "utc" ? "Etc/UTC" : localZone;
+  const utcRuns = valid && now ? nextRuns(normalized, 6, now, true) : [];
+  const localRuns = valid && now ? nextRuns(normalized, 6, now, false) : [];
+  // Schedules like */5 fire at the same instants in UTC and in zones such as IST, so
+  // the toggle would change nothing; hide it then rather than leave a dead control
+  const zoneMatters =
+    utcRuns.length !== localRuns.length ||
+    utcRuns.some((run, i) => run.getTime() !== localRuns[i].getTime());
+  const effectiveZone = zoneMatters ? zone : "utc";
+  const runs = effectiveZone === "utc" ? utcRuns : localRuns;
+  const timeZoneName = effectiveZone === "utc" ? "Etc/UTC" : localZone;
   const usesLast = valid && parts[2] === "L";
   const tooFrequent = runs.some(
     (run, i) => i > 0 && run.getTime() - runs[i - 1].getTime() < 5 * 60_000,
@@ -303,16 +311,24 @@ export default function CronExpressionGenerator() {
               <h2 id="cron-next-runs" className="text-base font-semibold lg:text-lg">
                 Next runs
               </h2>
-              <SegmentedControl
-                label="Time zone the schedule runs in"
-                name="cron-zone"
-                value={zone}
-                options={[
-                  { value: "utc", label: "Runs in UTC" },
-                  { value: "local", label: "Runs in my time zone" },
-                ]}
-                onChange={setZone}
-              />
+              {zoneMatters ? (
+                <SegmentedControl
+                  label="Time zone the schedule runs in"
+                  name="cron-zone"
+                  value={zone}
+                  options={[
+                    { value: "utc", label: "Runs in UTC" },
+                    { value: "local", label: "Runs in my time zone" },
+                  ]}
+                  onChange={setZone}
+                />
+              ) : (
+                runs.length > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    Same times whether it runs in UTC or your time zone
+                  </p>
+                )
+              )}
             </div>
             {/* Fixed height: the list fills in after mount without moving the page */}
             <div className="min-h-[13.5rem] rounded border border-border text-sm">
@@ -348,6 +364,12 @@ export default function CronExpressionGenerator() {
                 </p>
               )}
             </div>
+            {zoneMatters && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                Pick the time zone your server or scheduler uses. A job set for 9 AM fires
+                at 9 AM in that zone, shown above in both UTC and your time.
+              </p>
+            )}
           </div>
 
           <label className="mt-6 flex flex-col gap-1 text-sm">
