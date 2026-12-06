@@ -797,7 +797,7 @@ export const GUIDES: Partial<Record<Slug, Guide>> = {
   },
   "cron-expression-generator": {
     intro:
-      "Cron is the scheduler behind countless background jobs, from nightly backups to hourly reports. Its five-field syntax is compact but hard to read at a glance. This tool builds an expression field by field, explains any expression in plain English, and includes common schedules to start from.",
+      "Cron is the scheduler behind countless background jobs, from nightly backups to hourly reports. Its five-field syntax is compact but hard to read at a glance. This tool builds an expression field by field, explains it in plain English, lists the next run times in UTC and your time zone, and writes the same schedule for GitHub Actions, Kubernetes, AWS EventBridge, and Spring.",
     sections: [
       {
         heading: "The five fields",
@@ -848,6 +848,40 @@ export const GUIDES: Partial<Record<Slug, Guide>> = {
           {
             text: "Some systems, such as Quartz and AWS EventBridge, add a seconds or year field. This tool reads standard five-field expressions, so remove the extra fields before pasting.",
           },
+        ],
+      },
+      {
+        heading: "The same schedule on different platforms",
+        paragraphs: [
+          "Most schedulers accept the five standard fields, but each has its own time zone rules and extras. The tool writes the version for each one under the expression; these are the differences it accounts for:",
+        ],
+        list: [
+          {
+            term: "GitHub Actions.",
+            text: "Standard five fields under on.schedule.cron, evaluated in UTC by default. Scheduled workflows run at most once every 5 minutes, run on the latest commit of the default branch, and can start late when GitHub is busy.",
+          },
+          {
+            term: "Kubernetes CronJob.",
+            text: "Standard five fields in spec.schedule. Set spec.timeZone to an IANA name such as Europe/London (stable since Kubernetes 1.27); without it, the job follows the time zone of the kube-controller-manager.",
+          },
+          {
+            term: "AWS EventBridge.",
+            text: "Six fields, cron(minute hour day-of-month month day-of-week year). One of the two day fields must be ?, so a rule can't match a day of month or a day of week the way standard cron can. Day of week counts from 1 for Sunday to 7 for Saturday, so standard 1-5 (Monday to Friday) becomes 2-6.",
+          },
+          {
+            term: "Spring @Scheduled.",
+            text: "Six fields with seconds first, so 0 */5 * * * * runs every 5 minutes on the minute. Day of week accepts 0 to 7 or names such as MON.",
+          },
+          {
+            term: "Quartz.",
+            text: "Also starts with seconds, and like EventBridge requires ? in one day field and counts Sunday as 1.",
+          },
+        ],
+      },
+      {
+        heading: "Reading the next run times",
+        paragraphs: [
+          "The tool lists the next six times the schedule fires. Choose whether the scheduler runs in UTC or in your own time zone, and each run is shown in both, so you can see when a job set for 9:00 UTC lands on your clock. A schedule that can never fire, such as 0 0 30 2 * (February 30), shows no runs.",
         ],
       },
     ],

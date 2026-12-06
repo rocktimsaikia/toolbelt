@@ -1,12 +1,14 @@
 "use client";
 import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
+import SegmentedControl from "@/components/segmented-control";
 import ToolError, { errorProps } from "@/components/tool-error";
 import ToolsHeader from "@/components/tools-header";
 import { Input } from "@/components/ui/input";
 import { TOOLS } from "@/constants/tools";
+import { nextRuns, toAws, toSpring } from "@/lib/cron";
 import cronstrue from "cronstrue";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Option = { value: string; label: string };
 
@@ -156,8 +158,42 @@ const commonExamples = [
 
 const CUSTOM = "custom";
 
+const formatRun = (date: Date, timeZone?: string) =>
+  new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone,
+  }).format(date);
+
+function Snippet({ title, code, note }: { title: string; code: string; note?: string }) {
+  return (
+    <div className="flex flex-col">
+      <PanelHeader label={title}>{code && <Clipboard text={code} />}</PanelHeader>
+      {code && (
+        <pre className="overflow-x-auto rounded border border-border bg-muted p-3 font-mono text-xs text-foreground">
+          <code>{code}</code>
+        </pre>
+      )}
+      {note && <p className="mt-2 text-sm text-muted-foreground">{note}</p>}
+    </div>
+  );
+}
+
 export default function CronExpressionGenerator() {
   const [cronExpression, setCronExpression] = useState("*/5 * * * *");
+  const [zone, setZone] = useState<"utc" | "local">("utc");
+  // Set after mount: run times depend on the clock and time zone, which the prerendered
+  // HTML can't know
+  const [now, setNow] = useState<Date | null>(null);
+  const [localZone, setLocalZone] = useState("");
+  useEffect(() => {
+    setNow(new Date());
+    setLocalZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  }, []);
 
   // Everything is derived from the expression, so the pickers, the preset, and the
   // description can never disagree with what is in the input
@@ -174,6 +210,15 @@ export default function CronExpressionGenerator() {
   const hasFiveParts = parts.length === 5;
   const normalized = parts.join(" ");
   const preset = commonExamples.find((example) => example.expression === normalized);
+
+  const valid = !!description && !error;
+  const runs = valid && now ? nextRuns(normalized, 6, now, zone === "utc") : [];
+  const timeZoneName = zone === "utc" ? "Etc/UTC" : localZone;
+  const usesLast = valid && parts[2] === "L";
+  const tooFrequent = runs.some(
+    (run, i) => i > 0 && run.getTime() - runs[i - 1].getTime() < 5 * 60_000,
+  );
+  const aws = valid ? toAws(normalized) : null;
 
   const setPart = (index: number, value: string) => {
     const next = hasFiveParts ? [...parts] : ["*", "*", "*", "*", "*"];
@@ -253,6 +298,58 @@ export default function CronExpressionGenerator() {
             </p>
           </div>
 
+          <div className="mt-6">
+            <div className="mb-2 flex min-h-11 flex-wrap items-end justify-between gap-2 lg:min-h-9">
+              <h2 id="cron-next-runs" className="text-base font-semibold lg:text-lg">
+                Next runs
+              </h2>
+              <SegmentedControl
+                label="Time zone the schedule runs in"
+                name="cron-zone"
+                value={zone}
+                options={[
+                  { value: "utc", label: "Runs in UTC" },
+                  { value: "local", label: "Runs in my time zone" },
+                ]}
+                onChange={setZone}
+              />
+            </div>
+            {/* Fixed height: the list fills in after mount without moving the page */}
+            <div className="min-h-[13.5rem] rounded border border-border text-sm">
+              {runs.length > 0 ? (
+                <table aria-labelledby="cron-next-runs" className="w-full">
+                  <thead>
+                    <tr className="border-b border-border text-left text-muted-foreground">
+                      <th className="px-3 py-2 font-medium">UTC</th>
+                      <th className="px-3 py-2 font-medium">
+                        Your time{localZone && ` (${localZone})`}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {runs.map((run) => (
+                      <tr
+                        key={run.getTime()}
+                        className="border-b border-border last:border-0"
+                      >
+                        <td className="px-3 py-2 font-mono text-xs">
+                          {formatRun(run, "UTC")}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-xs">{formatRun(run)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="p-3 text-muted-foreground">
+                  {valid && now
+                    ? "This schedule never runs, for example February 30."
+                    : "The next run times will appear here."}
+                </p>
+              )}
+            </div>
+          </div>
+
           <label className="mt-6 flex flex-col gap-1 text-sm">
             <span className="font-medium">Common schedules</span>
             <select
@@ -272,6 +369,51 @@ export default function CronExpressionGenerator() {
               ))}
             </select>
           </label>
+
+          {valid && (
+            <section aria-labelledby="cron-platforms" className="mt-8">
+              <h2 id="cron-platforms" className="mb-3 text-lg font-semibold">
+                Use this schedule on
+              </h2>
+              <div className="flex flex-col gap-5">
+                <Snippet
+                  title="GitHub Actions"
+                  code={`on:\n  schedule:\n    - cron: "${normalized}"`}
+                  note={[
+                    "Runs in UTC by default, on the default branch.",
+                    tooFrequent &&
+                      "GitHub runs schedules at most once every 5 minutes, so this runs less often than written.",
+                    usesLast &&
+                      "GitHub Actions doesn't support L; use a day number instead.",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                />
+                <Snippet
+                  title="Kubernetes CronJob"
+                  code={`spec:\n  schedule: "${normalized}"\n  timeZone: "${timeZoneName || "Etc/UTC"}"`}
+                  note={[
+                    "timeZone needs Kubernetes 1.27 or later; without it, the controller's time zone is used.",
+                    usesLast && "Kubernetes doesn't support L; use a day number instead.",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                />
+                {aws && (
+                  <Snippet
+                    title="AWS EventBridge"
+                    code={aws.code}
+                    note={aws.error ?? aws.note}
+                  />
+                )}
+                <Snippet
+                  title="Spring @Scheduled"
+                  code={toSpring(normalized)}
+                  note="Spring adds a seconds field in front, set to 0 here."
+                />
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>

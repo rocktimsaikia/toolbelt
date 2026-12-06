@@ -315,6 +315,26 @@ const CRON_EXPRESSION_GENERATOR_FAQ: Faq[] = [
     answer:
       "Yes. Pick a value for each field, such as Every 15 min, 09:00, and Weekdays, and the expression is written for you. You can also start from one of the common schedules and adjust it.",
   },
+  {
+    question: "When will my cron job run next?",
+    answer:
+      "Enter the expression and the tool lists the next six run times, in UTC and in your local time zone. Pick whether your scheduler runs in UTC or in your time zone, since that changes when the job actually fires.",
+  },
+  {
+    question: "What time zone does GitHub Actions cron use?",
+    answer:
+      "UTC by default. A schedule of 0 9 * * * runs at 9:00 UTC, which is 2:30 PM in India or 4:00 AM in New York during winter. GitHub also runs scheduled workflows at most once every 5 minutes.",
+  },
+  {
+    question: "How is AWS EventBridge cron different from standard cron?",
+    answer:
+      "EventBridge uses six fields, adding a year at the end, and needs ? in either the day-of-month or the day-of-week field. It also counts Sunday as 1, so standard 1-5 for weekdays becomes 2-6. The tool converts the expression for you.",
+  },
+  {
+    question: "Why does my job run on the 15th and also every Monday?",
+    answer:
+      "In standard cron, when both the day-of-month and day-of-week fields are set, the job runs when either one matches. 0 12 15 * 1 runs at noon on the 15th and on every Monday. To run only on Mondays that fall on the 15th, check the date inside the job.",
+  },
 ];
 
 export const HOME_PAGE_FAQ: Faq[] = [
