@@ -272,7 +272,7 @@ export const GUIDES: Partial<Record<Slug, Guide>> = {
   },
   "url-parser": {
     intro:
-      "A single URL can hold a lot: which server to contact, which page to load, and a string of parameters that often includes tracking IDs, redirect targets, and encoded state. The URL Parser splits all of it into labelled rows, so you can read a link instead of squinting at it.",
+      "A single URL can hold a lot: which server to contact, which page to load, and a string of parameters that often includes tracking IDs, redirect targets, and encoded state. The URL Parser splits all of it into labelled rows, flags trackers and secrets, and gives you a clean copy of the link without the tracking.",
     sections: [
       {
         heading: "What each part means",
@@ -312,6 +312,34 @@ export const GUIDES: Partial<Record<Slug, Guide>> = {
           "Values are often encoded twice: percent-encoding to make them URL-safe, and Base64 or a JWT inside that. The parser decodes the percent-encoding first, then checks each value for Base64 that turns into readable text and for JWTs whose header and payload are valid JSON. Anything it recognises is shown decoded under the original.",
           "Detection is a best guess. Plain words like newsletter are technically valid Base64, so a value is only decoded when the result is printable text. If a parameter holds another URL, such as a redirect_uri, use Parse to break that one down as well.",
           "One detail catches people out: in a query string a plus sign means a space, so q=hello+world reads as hello world. In the path, a plus sign stays a plus sign.",
+        ],
+      },
+      {
+        heading: "Tracking parameters and the clean link",
+        paragraphs: [
+          "Links from ads, newsletters, and social apps carry parameters that only exist to track the click. The parser labels each one and builds a copy of the URL without them, keeping every other parameter, in the same order and encoding, plus the #fragment.",
+        ],
+        list: [
+          {
+            term: "utm_source, utm_medium, utm_campaign, utm_term, utm_content.",
+            text: "Campaign tags read by Google Analytics and most other analytics tools.",
+          },
+          {
+            term: "fbclid, gclid, gbraid, wbraid, msclkid, ttclid, twclid, li_fat_id.",
+            text: "Click IDs added by Meta, Google Ads, Microsoft Ads, TikTok, X, and LinkedIn.",
+          },
+          {
+            term: "mc_cid, mc_eid, _hsenc, _hsmi, mkt_tok.",
+            text: "Email tracking from Mailchimp, HubSpot, and Marketo. mc_eid and mkt_tok can identify the subscriber, so strip them before forwarding a newsletter link.",
+          },
+        ],
+        note: "Only well-known trackers are removed. Keys like ref or si are left alone, because some sites use them for real features.",
+      },
+      {
+        heading: "Redirect targets and secrets",
+        paragraphs: [
+          "Parameters such as redirect_uri, next, return_to, and continue are labelled as redirect targets when they hold a URL or a path. Check where they point before trusting a sign-in or payment link: an open redirect can send you from a real domain to a look-alike.",
+          "If the URL has a password or a parameter such as token, access_token, api_key, or an AWS signature, a warning appears at the top. URLs are saved in browser history, server logs, and link previews, so a secret in one is effectively shared with everyone who sees the link.",
         ],
       },
       {

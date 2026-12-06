@@ -105,7 +105,7 @@ function Row({
 }: {
   name: string;
   value: string;
-  note?: string;
+  note?: React.ReactNode;
   action?: React.ReactNode;
   decoded?: Decoded;
   onParse?: (url: string) => void;
@@ -153,7 +153,15 @@ function ParamRows({
       key={`${param.raw}-${idx}`}
       name={param.key}
       value={param.value}
-      note={counts[param.key] > 1 ? "repeated" : undefined}
+      note={
+        (param.label || counts[param.key] > 1) && (
+          <span className={param.kind === "secret" ? "text-destructive" : undefined}>
+            {[param.label, counts[param.key] > 1 && "repeated"]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        )
+      }
       action={param.isUrl && <ParseButton url={param.value} onParse={onParse} />}
       decoded={param.decoded}
       onParse={onParse}
@@ -215,6 +223,39 @@ export default function UrlParser() {
 
       {parsed && (
         <div className="mt-10 flex flex-col gap-8">
+          {parsed.secrets.length > 0 && (
+            <div role="note" className="rounded border border-destructive p-3 text-sm">
+              <p className="font-semibold text-destructive">
+                This URL contains a secret: {parsed.secrets.join(", ")}
+              </p>
+              <p className="mt-1 text-foreground">
+                Anyone with the link can use it. Remove it before you share the URL or
+                paste it into a chat, ticket, or log.
+              </p>
+            </div>
+          )}
+
+          {parsed.params.length > 0 && (
+            <section className="flex w-full flex-col gap-2">
+              <h2 className="text-lg font-semibold">
+                Without tracking
+                <span className="ml-2 text-sm font-normal text-muted-foreground">
+                  {parsed.trackingCount === 0
+                    ? "no known tracking parameters"
+                    : `${parsed.trackingCount} removed`}
+                </span>
+              </h2>
+              {parsed.trackingCount > 0 && (
+                <div className="flex items-start gap-2 rounded border border-border px-3 py-2">
+                  <div className="min-w-0 flex-1 break-all font-mono text-sm">
+                    {parsed.cleanHref}
+                  </div>
+                  <Clipboard text={parsed.cleanHref} label="URL without tracking" />
+                </div>
+              )}
+            </section>
+          )}
+
           <Section title="Overview" collapsible>
             <Row name="protocol" value={parsed.protocol} />
             {parsed.username && <Row name="username" value={parsed.username} />}

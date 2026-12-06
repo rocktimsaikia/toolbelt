@@ -149,6 +149,21 @@ const URL_PARSER_FAQ: Faq[] = [
     answer:
       "No. Parsing happens entirely in your browser using the built-in URL API. Nothing you paste leaves your device, so it is safe for links that contain tokens or session IDs.",
   },
+  {
+    question: "How do I remove tracking parameters from a URL?",
+    answer:
+      "Paste the link and copy the version under Without tracking. It drops known trackers such as utm_source, fbclid, gclid, msclkid, and Mailchimp and HubSpot IDs, and keeps every other parameter and the #fragment exactly as they were, so the page still opens the same way.",
+  },
+  {
+    question: "What are utm_source, fbclid, and gclid?",
+    answer:
+      "utm_source, utm_medium, and utm_campaign tell analytics tools which campaign sent you. fbclid is added by Facebook and Instagram, and gclid by Google Ads, to tie your visit back to the ad or post you clicked. None of them change what the page shows.",
+  },
+  {
+    question: "Why does it warn that my URL contains a secret?",
+    answer:
+      "The URL includes a password, or a parameter such as token, access_token, api_key, or an AWS signature. Whoever has the link can usually use that value, and URLs end up in browser history, server logs, and chat previews. Remove it or rotate the key before sharing.",
+  },
 ];
 
 const DATABASE_URL_PARSER_FAQ: Faq[] = [

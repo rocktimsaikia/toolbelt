@@ -66,4 +66,35 @@ assert.equal(parseUrl("http://localhost:3000/x").port, "3000");
 assert.equal(parseUrl("http://127.0.0.1/").hostname, "127.0.0.1");
 assert.equal(parseUrl("mailto:someone@example.com").protocol, "mailto");
 
+// Tracking, redirects, secrets, and the clean URL
+const t = parseUrl(
+  "https://shop.example.com/p/1?id=7&utm_source=news&UTM_Medium=email&fbclid=abc&q=a+b" +
+    "&next=%2Fcart&redirect_uri=https%3A%2F%2Fx.io%2Fcb&url=hello&api_key=sk_123&key=&ref=x#top",
+);
+const kinds = Object.fromEntries(t.params.map((p) => [p.key, p.kind]));
+assert.equal(kinds.utm_source, "tracking");
+assert.equal(kinds.UTM_Medium, "tracking", "case-insensitive");
+assert.equal(kinds.fbclid, "tracking");
+assert.equal(kinds.id, undefined);
+assert.equal(kinds.ref, undefined, "ambiguous keys are not flagged");
+assert.equal(kinds.next, "redirect", "relative path counts");
+assert.equal(kinds.redirect_uri, "redirect");
+assert.equal(kinds.url, undefined, "url=hello is not a redirect");
+assert.equal(kinds.api_key, "secret");
+assert.equal(kinds.key, undefined, "empty key holds no secret");
+assert.equal(t.trackingCount, 3);
+// Kept params keep their original encoding and order; the fragment stays
+assert.equal(
+  t.cleanHref,
+  "https://shop.example.com/p/1?id=7&q=a+b&next=%2Fcart&redirect_uri=https%3A%2F%2Fx.io%2Fcb&url=hello&api_key=sk_123&key=&ref=x#top",
+);
+assert.deepEqual(t.secrets, ["api_key"]);
+assert.equal(parseUrl("https://a.io/x?utm_source=a").cleanHref, "https://a.io/x");
+assert.equal(parseUrl("https://a.io/?gclid=1#h").cleanHref, "https://a.io/#h");
+assert.deepEqual(parseUrl("https://u:pw@a.io/#access_token=t").secrets, [
+  "password",
+  "access_token",
+]);
+assert.equal(parseUrl("https://a.io/x?q=1").trackingCount, 0);
+
 console.log("parse-url: ok");

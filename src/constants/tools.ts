@@ -152,7 +152,7 @@ export const TOOLS = {
     description:
       "Break a messy URL into readable parts: host, path, and every query param",
     seoDescription:
-      "Paste a long or messy URL to see its protocol, host, path segments, and every query parameter decoded, including Base64 and JWT values. Free and private.",
+      "Paste a messy URL to see its host, path, and every query parameter decoded, spot tracking IDs and leaked tokens, and copy a clean link. Free and private.",
     slug: "url-parser",
     category: "Web",
     icon: "listTree",

@@ -4,12 +4,17 @@ export type Decoded = {
   isUrl: boolean;
 };
 
+export type ParamKind = "tracking" | "redirect" | "secret";
+
 export type QueryParam = {
   key: string;
   value: string;
   raw: string;
   isUrl: boolean;
   decoded?: Decoded;
+  kind?: ParamKind;
+  // What the parameter is, such as "Google Ads click ID"
+  label?: string;
 };
 
 export type PathSegment = {
@@ -33,7 +38,93 @@ export type ParsedUrl = {
   hash: string;
   hashParams: QueryParam[];
   hashDecoded?: Decoded;
+  // The same URL with tracking parameters removed from the query string
+  cleanHref: string;
+  trackingCount: number;
+  // Credentials, tokens, and signatures that would leak if the URL were shared
+  secrets: string[];
 };
+
+// ponytail: well-known ad and email trackers only. Ambiguous keys such as ref or si stay
+// off the list, since sites also use them for real features.
+const TRACKING: Record<string, string> = {
+  fbclid: "Facebook / Meta click ID",
+  gclid: "Google Ads click ID",
+  gbraid: "Google Ads click ID",
+  wbraid: "Google Ads click ID",
+  dclid: "Google Display click ID",
+  _ga: "Google Analytics cross-domain ID",
+  _gl: "Google Analytics cross-domain ID",
+  msclkid: "Microsoft Ads click ID",
+  ttclid: "TikTok click ID",
+  twclid: "X (Twitter) click ID",
+  li_fat_id: "LinkedIn click ID",
+  igshid: "Instagram share ID",
+  igsh: "Instagram share ID",
+  yclid: "Yandex click ID",
+  mc_cid: "Mailchimp campaign ID",
+  mc_eid: "Mailchimp subscriber ID",
+  _hsenc: "HubSpot email tracking",
+  _hsmi: "HubSpot email tracking",
+  __hstc: "HubSpot visitor tracking",
+  __hssc: "HubSpot visitor tracking",
+  __hsfp: "HubSpot visitor tracking",
+  mkt_tok: "Marketo email tracking",
+};
+
+const REDIRECT_KEYS = new Set([
+  "redirect",
+  "redirect_uri",
+  "redirect_url",
+  "redirecturl",
+  "redirect_to",
+  "return",
+  "return_to",
+  "returnto",
+  "return_url",
+  "returnurl",
+  "next",
+  "url",
+  "continue",
+  "dest",
+  "destination",
+  "goto",
+  "target",
+  "callback",
+  "callback_url",
+]);
+
+const SECRET_KEYS = new Set([
+  "token",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "auth",
+  "api_key",
+  "apikey",
+  "key",
+  "secret",
+  "client_secret",
+  "password",
+  "passwd",
+  "pwd",
+  "sig",
+  "signature",
+  "x-amz-signature",
+  "x-amz-security-token",
+  "x-amz-credential",
+]);
+
+function classify(key: string, value: string): Pick<QueryParam, "kind" | "label"> {
+  const k = key.toLowerCase();
+  if (k.startsWith("utm_")) return { kind: "tracking", label: "Campaign tracking (UTM)" };
+  if (TRACKING[k]) return { kind: "tracking", label: TRACKING[k] };
+  if (SECRET_KEYS.has(k) && value) return { kind: "secret", label: "Secret or token" };
+  if (REDIRECT_KEYS.has(k) && (isUrl(value) || value.startsWith("/"))) {
+    return { kind: "redirect", label: "Redirect target" };
+  }
+  return {};
+}
 
 const DEFAULT_PORTS: Record<string, string> = {
   "http:": "80",
@@ -105,12 +196,14 @@ function parseQuery(query: string): QueryParam[] {
       const [rawKey, ...rest] = pair.split("=");
       const rawValue = rest.join("=");
       const value = safeDecode(rawValue);
+      const key = safeDecode(rawKey);
       return {
-        key: safeDecode(rawKey),
+        key,
         value,
         raw: pair,
         isUrl: isUrl(value),
         decoded: detectEncoded(safeDecode(rawValue, false)),
+        ...classify(key, value),
       };
     });
 }
@@ -135,12 +228,23 @@ export function parseUrl(input: string): ParsedUrl {
   const hashHasParams =
     hashQuery.includes("=") && !/^[A-Za-z0-9+/_-]+={1,2}$/.test(hashQuery);
 
+  const params = parseQuery(url.search);
+  const hashParams = hashHasParams ? parseQuery(hashQuery) : [];
+  const kept = params.filter((p) => p.kind !== "tracking").map((p) => p.raw);
+  const base = url.href.slice(0, url.href.length - url.search.length - url.hash.length);
+  const username = safeDecode(url.username);
+  const password = safeDecode(url.password);
+  const secrets = [
+    ...(password ? ["password"] : []),
+    ...[...params, ...hashParams].filter((p) => p.kind === "secret").map((p) => p.key),
+  ];
+
   return {
     href: url.href,
     schemeAdded,
     protocol: url.protocol.replace(/:$/, ""),
-    username: safeDecode(url.username),
-    password: safeDecode(url.password),
+    username,
+    password,
     hostname: url.hostname,
     port: url.port || DEFAULT_PORTS[url.protocol] || "",
     defaultPort: !url.port,
@@ -153,9 +257,12 @@ export function parseUrl(input: string): ParsedUrl {
         const value = safeDecode(segment, false);
         return { value, decoded: detectEncoded(value) };
       }),
-    params: parseQuery(url.search),
+    params,
     hash: safeDecode(hash),
-    hashParams: hashHasParams ? parseQuery(hashQuery) : [],
+    hashParams,
     hashDecoded: hashHasParams ? undefined : detectEncoded(safeDecode(hash, false)),
+    cleanHref: `${base}${kept.length ? `?${kept.join("&")}` : ""}${url.hash}`,
+    trackingCount: params.length - kept.length,
+    secrets,
   };
 }
