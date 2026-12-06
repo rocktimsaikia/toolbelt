@@ -187,6 +187,21 @@ const DATABASE_URL_PARSER_FAQ: Faq[] = [
     answer:
       "Parsing happens entirely in your browser and nothing is sent anywhere. The password is hidden on screen until you click Show, so it stays private if you are sharing your screen.",
   },
+  {
+    question: "How do I convert a Postgres URL to a libpq connection string or environment variables?",
+    answer:
+      "Paste the URL and scroll to Use it in other clients. It writes the libpq keyword string (host=... port=... dbname=... user=...), the matching PGHOST, PGPORT, PGDATABASE, PGUSER, and PGPASSWORD variables, and a JDBC URL, quoting values that contain spaces or quotes.",
+  },
+  {
+    question: "Can I share a connection URL without the password?",
+    answer:
+      "Yes. When the URL contains a password, the Safe to share box shows the same URL with the password replaced by ****. Copy that one into bug reports, chats, or logs.",
+  },
+  {
+    question: "Why does it say my Postgres URL has no sslmode?",
+    answer:
+      "Without sslmode, libpq defaults to prefer, which falls back to an unencrypted connection if TLS fails and never checks the certificate. For a remote server, add sslmode=require, or sslmode=verify-full to also verify the server's identity.",
+  },
 ];
 
 const JSON_TO_TYPES_FAQ: Faq[] = [

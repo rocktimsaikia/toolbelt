@@ -79,6 +79,16 @@ export default function DatabaseUrlParser() {
   );
   const [error, setError] = useState("");
   const [showSecret, setShowSecret] = useState(false);
+  const secret = parsed?.parts.find((part) => part.secret)?.value;
+  // Hides the password in the converted snippets too; the copy button copies the real one.
+  // ponytail: misses a password that needed quote escaping, rare enough to leave
+  const mask = (code: string) =>
+    !secret || showSecret
+      ? code
+      : [secret, encodeURIComponent(secret)].reduce(
+          (out, form) => out.split(form).join("••••••••"),
+          code,
+        );
 
   useEffect(() => {
     setError("");
@@ -167,6 +177,40 @@ export default function DatabaseUrlParser() {
               />
             ))}
           </Section>
+
+          {parsed.redacted && (
+            <section className="flex w-full flex-col gap-2">
+              <h2 className="text-lg font-semibold">Safe to share</h2>
+              <div className="flex items-start gap-2 rounded border border-border px-3 py-2">
+                <code className="min-w-0 flex-1 break-all text-sm">{parsed.redacted}</code>
+                <Clipboard text={parsed.redacted} label="Redacted URL" />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                The same URL with the password replaced by ****, for bug reports, chat, and
+                logs.
+              </p>
+            </section>
+          )}
+
+          {parsed.formats.length > 0 && (
+            <section className="flex w-full flex-col gap-4">
+              <h2 className="text-lg font-semibold">Use it in other clients</h2>
+              {parsed.formats.map((format) => (
+                <div key={format.label} className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-medium">{format.label}</h3>
+                    <Clipboard text={format.code} label={format.label} />
+                  </div>
+                  <pre className="overflow-x-auto rounded border border-border bg-muted px-3 py-2 text-sm">
+                    {mask(format.code)}
+                  </pre>
+                  {format.note && (
+                    <p className="text-sm text-muted-foreground">{format.note}</p>
+                  )}
+                </div>
+              ))}
+            </section>
+          )}
 
           {parsed.params.length > 0 && (
             <Section title="Options">

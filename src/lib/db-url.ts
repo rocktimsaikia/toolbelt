@@ -9,12 +9,18 @@ export type Part = {
 
 export type Param = { key: string; value: string; about?: string };
 
+export type Format = { label: string; code: string; note?: string };
+
 export type ParsedDbUrl = {
   engine: string;
   summary: string;
   parts: Part[];
   params: Param[];
   warnings: string[];
+  // The input with the password replaced, safe to paste into a ticket or chat
+  redacted?: string;
+  // The same connection written for other clients
+  formats: Format[];
 };
 
 type Engine = { name: string; port?: string; db: string };
@@ -162,7 +168,171 @@ function fileParts(scheme: string, rest: string): ParsedDbUrl {
     ],
     params: parseParams(query.split("&")),
     warnings: [],
+    formats: [],
   };
+}
+
+type Conn = {
+  hosts: { host: string; port: string }[];
+  user: string;
+  password: string;
+  database: string;
+  params: Param[];
+};
+
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|\/.*)$/;
+
+const enc = encodeURIComponent;
+
+// libpq keyword values need quotes when empty or holding spaces, quotes, or backslashes
+const dsnValue = (v: string) =>
+  v === "" || /[\s'\\]/.test(v) ? `'${v.replace(/[\\']/g, "\\$&")}'` : v;
+const envValue = (v: string) =>
+  /^[\w@%+=:,./-]+$/.test(v) ? v : `'${v.replace(/'/g, "'\\''")}'`;
+
+// libpq option name, its environment variable, and its pgJDBC name
+const LIBPQ: Record<string, [string, string?]> = {
+  sslmode: ["PGSSLMODE", "sslmode"],
+  sslrootcert: ["PGSSLROOTCERT", "sslrootcert"],
+  sslcert: ["PGSSLCERT", "sslcert"],
+  sslkey: ["PGSSLKEY", "sslkey"],
+  connect_timeout: ["PGCONNECT_TIMEOUT", "connectTimeout"],
+  application_name: ["PGAPPNAME", "ApplicationName"],
+  options: ["PGOPTIONS", "options"],
+  target_session_attrs: ["PGTARGETSESSIONATTRS"],
+};
+
+const dropped = (keys: string[], where: string) =>
+  keys.length
+    ? `Not carried over (${where} has no equivalent): ${keys.join(", ")}.`
+    : undefined;
+
+function postgresFormats(c: Conn): Format[] {
+  const hosts = c.hosts.map((h) => h.host).join(",");
+  const ports = c.hosts.some((h) => h.port)
+    ? c.hosts.map((h) => h.port || "5432").join(",")
+    : "";
+  const known = c.params.filter((p) => LIBPQ[p.key.toLowerCase()]);
+  const unknown = c.params.filter((p) => !LIBPQ[p.key.toLowerCase()]).map((p) => p.key);
+
+  const fields: [string, string][] = [
+    ["host", hosts],
+    ["port", ports],
+    ["dbname", c.database],
+    ["user", c.user],
+    ["password", c.password],
+  ];
+  const dsn = [
+    ...fields.filter(([, v]) => v),
+    ...known.map((p) => [p.key.toLowerCase(), p.value]),
+  ]
+    .map(([k, v]) => `${k}=${dsnValue(v)}`)
+    .join(" ");
+
+  const env = [
+    ["PGHOST", hosts],
+    ["PGPORT", ports],
+    ["PGDATABASE", c.database],
+    ["PGUSER", c.user],
+    ["PGPASSWORD", c.password],
+    ...known.map((p) => [LIBPQ[p.key.toLowerCase()][0], p.value]),
+  ]
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${k}=${envValue(v)}`)
+    .join("\n");
+
+  const jdbcParams = [
+    ...(c.user ? [`user=${enc(c.user)}`] : []),
+    ...(c.password ? [`password=${enc(c.password)}`] : []),
+    ...known
+      .filter((p) => LIBPQ[p.key.toLowerCase()][1])
+      .map((p) => `${LIBPQ[p.key.toLowerCase()][1]}=${enc(p.value)}`),
+  ];
+  const jdbcHosts = c.hosts
+    .map((h) => (h.port ? `${h.host}:${h.port}` : h.host))
+    .join(",");
+  const jdbcUnknown = [
+    ...unknown,
+    ...known.filter((p) => !LIBPQ[p.key.toLowerCase()][1]).map((p) => p.key),
+  ];
+
+  return [
+    {
+      label: "libpq keyword string (psql, psycopg)",
+      code: dsn,
+      note: dropped(unknown, "libpq"),
+    },
+    {
+      label: "Environment variables (psql, pg_dump, most Postgres clients)",
+      code: env,
+      note: dropped(unknown, "libpq"),
+    },
+    {
+      label: "JDBC URL (Java, pgJDBC)",
+      code: `jdbc:postgresql://${jdbcHosts}/${c.database}${jdbcParams.length ? `?${jdbcParams.join("&")}` : ""}`,
+      note: dropped(jdbcUnknown, "pgJDBC"),
+    },
+  ];
+}
+
+function mysqlFormats(c: Conn): Format[] {
+  const h = c.hosts[0] ?? { host: "localhost", port: "" };
+  const creds = [
+    ...(c.user ? [`user=${enc(c.user)}`] : []),
+    ...(c.password ? [`password=${enc(c.password)}`] : []),
+  ];
+  const cli = [
+    "mysql",
+    `-h ${h.host}`,
+    ...(h.port ? [`-P ${h.port}`] : []),
+    ...(c.user ? [`-u ${envValue(c.user)}`] : []),
+    ...(c.password ? ["-p"] : []),
+    ...(c.database ? [envValue(c.database)] : []),
+  ].join(" ");
+  return [
+    {
+      label: "JDBC URL (Java, MySQL Connector/J)",
+      code: `jdbc:mysql://${h.port ? `${h.host}:${h.port}` : h.host}/${c.database}${creds.length ? `?${creds.join("&")}` : ""}`,
+      note: dropped(
+        c.params.map((p) => p.key),
+        "this conversion",
+      ),
+    },
+    {
+      label: "mysql command line",
+      code: cli,
+      note: c.password
+        ? "-p asks for the password, so it stays out of your shell history."
+        : undefined,
+    },
+  ];
+}
+
+function sqlServerFormats(c: Conn): Format[] {
+  const h = c.hosts[0] ?? { host: "localhost", port: "" };
+  const opt = (name: string) =>
+    c.params.find((p) => p.key.toLowerCase() === name.toLowerCase())?.value;
+  const bool = (v?: string) =>
+    v === undefined ? undefined : /^(true|yes|1)$/i.test(v) ? "True" : "False";
+  const database = c.database || opt("databaseName") || "";
+  const parts: [string, string | undefined][] = [
+    ["Server", h.port ? `${h.host},${h.port}` : h.host],
+    ["Database", database],
+    ["User Id", c.user || opt("user")],
+    ["Password", c.password || opt("password")],
+    ["Encrypt", bool(opt("encrypt"))],
+    ["TrustServerCertificate", bool(opt("trustServerCertificate"))],
+  ];
+  return [
+    {
+      label: "ADO.NET connection string (C#, .NET)",
+      // ponytail: values containing ; would need quoting; rare in host and database names
+      code: `${parts
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(";")};`,
+    },
+  ];
 }
 
 export function parseDbUrl(input: string): ParsedDbUrl {
@@ -217,6 +387,8 @@ export function parseDbUrl(input: string): ParsedDbUrl {
   const path = slash < 0 ? "" : decode(hostPath.slice(slash + 1));
 
   let user = "";
+  let password = "";
+  let rawPassword = "";
   if (userinfo) {
     const colon = userinfo.indexOf(":");
     user = decode(colon < 0 ? userinfo : userinfo.slice(0, colon));
@@ -230,7 +402,8 @@ export function parseDbUrl(input: string): ParsedDbUrl {
       });
     }
     if (colon >= 0) {
-      const rawPassword = userinfo.slice(colon + 1);
+      rawPassword = userinfo.slice(colon + 1);
+      password = decode(rawPassword);
       parts.push({
         label: "Password",
         value: decode(rawPassword),
@@ -318,5 +491,37 @@ export function parseDbUrl(input: string): ParsedDbUrl {
     user ? ` as ${user}` : ""
   }${tls ? ", encrypted with TLS" : ""}.`;
 
-  return { engine: engine.name, summary, parts, params, warnings };
+  const isPostgres = dialect === "postgres" || dialect === "postgresql";
+  const sslmode = params.find((p) => p.key.toLowerCase() === "sslmode")?.value;
+  const remote = hosts.some(({ host }) => !LOCAL.test(host));
+  if (isPostgres && remote && !/^(require|verify-ca|verify-full)$/.test(sslmode ?? "")) {
+    warnings.push(
+      sslmode
+        ? `sslmode=${sslmode} can connect without encryption. For a remote server, use require, or verify-full to also check the certificate.`
+        : "No sslmode is set, so libpq uses prefer and quietly connects unencrypted if the server doesn't offer TLS. For a remote server, add sslmode=require or verify-full.",
+    );
+  }
+
+  const original = `${jdbc ? "jdbc:" : ""}${text}`;
+  let redacted = rawPassword ? original.replace(`:${rawPassword}@`, ":****@") : original;
+  redacted = redacted.replace(/([?&;]password=)[^&;]*/i, "$1****");
+
+  const conn: Conn = { hosts, user, password, database: path, params };
+  const formats = isPostgres
+    ? postgresFormats(conn)
+    : dialect === "mysql" || dialect === "mariadb"
+      ? mysqlFormats(conn)
+      : dialect === "sqlserver" || dialect === "mssql"
+        ? sqlServerFormats(conn)
+        : [];
+
+  return {
+    engine: engine.name,
+    summary,
+    parts,
+    params,
+    warnings,
+    redacted: redacted !== original ? redacted : undefined,
+    formats,
+  };
 }

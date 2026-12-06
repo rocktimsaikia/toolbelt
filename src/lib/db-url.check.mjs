@@ -87,4 +87,57 @@ assert.throws(() => parseDbUrl("postgres:db"));
 assert.match(parseDbUrl("postgres://h:99999/db").warnings[0], /65535/);
 assert.match(byLabel(parseDbUrl("foo://h/db")).Scheme.about, /best guess/);
 
+// Conversions, redaction, and the sslmode warning
+const conv = parseDbUrl(
+  "postgresql://app_user:s3cr%40t@db.example.com:5432/shop?sslmode=require&connect_timeout=10&application_name=checkout&schema=public",
+);
+const fmt = Object.fromEntries(conv.formats.map((f) => [f.label.split(" (")[0], f]));
+assert.equal(
+  fmt["libpq keyword string"].code,
+  "host=db.example.com port=5432 dbname=shop user=app_user password=s3cr@t sslmode=require connect_timeout=10 application_name=checkout",
+);
+assert.match(fmt["libpq keyword string"].note, /schema/);
+assert.equal(
+  fmt["Environment variables"].code,
+  "PGHOST=db.example.com\nPGPORT=5432\nPGDATABASE=shop\nPGUSER=app_user\nPGPASSWORD=s3cr@t\nPGSSLMODE=require\nPGCONNECT_TIMEOUT=10\nPGAPPNAME=checkout",
+);
+assert.equal(
+  fmt["JDBC URL"].code,
+  "jdbc:postgresql://db.example.com:5432/shop?user=app_user&password=s3cr%40t&sslmode=require&connectTimeout=10&ApplicationName=checkout",
+);
+assert.equal(
+  conv.redacted,
+  "postgresql://app_user:****@db.example.com:5432/shop?sslmode=require&connect_timeout=10&application_name=checkout&schema=public",
+);
+assert.deepEqual(conv.warnings, []);
+// Quoting for libpq and shell values with spaces or quotes
+const quoted = parseDbUrl("postgres://u:it%27s%20me@localhost/db");
+assert.match(quoted.formats[0].code, /password='it\\'s me'/);
+assert.match(quoted.formats[1].code, /PGPASSWORD='it'\\''s me'/);
+assert.deepEqual(quoted.warnings, [], "local host needs no TLS warning");
+// sslmode warnings for remote hosts
+assert.match(parseDbUrl("postgres://u:p@db.io/x").warnings[0], /No sslmode/);
+assert.match(parseDbUrl("postgres://u:p@db.io/x?sslmode=prefer").warnings[0], /prefer/);
+assert.equal(parseDbUrl("postgres://u@db.io/x?sslmode=verify-full").warnings.length, 0);
+assert.equal(parseDbUrl("postgres://u@db.io/x").redacted, undefined, "no password");
+
+const my = parseDbUrl("mysql://root:hunter2@localhost/blog?charset=utf8mb4");
+assert.equal(my.formats[0].code, "jdbc:mysql://localhost/blog?user=root&password=hunter2");
+assert.match(my.formats[0].note, /charset/);
+assert.equal(my.formats[1].code, "mysql -h localhost -u root -p blog");
+
+const ms = parseDbUrl(
+  "jdbc:sqlserver://sql.example.com:1433;databaseName=sales;user=sa;password=Pw1;encrypt=true;trustServerCertificate=false",
+);
+assert.equal(
+  ms.formats[0].code,
+  "Server=sql.example.com,1433;Database=sales;User Id=sa;Password=Pw1;Encrypt=True;TrustServerCertificate=False;",
+);
+assert.equal(
+  ms.redacted,
+  "jdbc:sqlserver://sql.example.com:1433;databaseName=sales;user=sa;password=****;encrypt=true;trustServerCertificate=false",
+);
+assert.deepEqual(parseDbUrl("redis://:pw@cache:6379/0").formats, []);
+assert.equal(parseDbUrl("redis://:pw@cache:6379/0").redacted, "redis://:****@cache:6379/0");
+
 console.log("db-url: ok");

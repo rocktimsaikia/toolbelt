@@ -402,6 +402,25 @@ export const GUIDES: Partial<Record<Slug, Guide>> = {
         ],
       },
       {
+        heading: "The same connection in other formats",
+        paragraphs: [
+          "Not every client takes a URL. For PostgreSQL the parser also writes the libpq keyword string (host=... port=... dbname=...) that psql and psycopg accept, the PGHOST, PGUSER, and other environment variables that psql, pg_dump, and most Postgres tools read, and a JDBC URL for Java. For MySQL it writes a Connector/J JDBC URL and the mysql command, and for a SQL Server JDBC URL it writes the ADO.NET connection string .NET uses.",
+          "Options a format has no equivalent for are left out and listed under the snippet, such as Prisma's schema parameter, which libpq doesn't know. The password is hidden in the snippets until you click Show, but the copy button copies the real value.",
+        ],
+      },
+      {
+        heading: "Sharing a URL safely",
+        paragraphs: [
+          "When a URL has a password, the parser also shows it with the password replaced by ****, ready to paste into a bug report, a chat, or a log. It masks both the user:password@ form and a password= option, as JDBC and SQL Server URLs use.",
+        ],
+      },
+      {
+        heading: "Why it warns about sslmode",
+        paragraphs: [
+          "When a PostgreSQL URL points at a remote host with no sslmode, libpq uses prefer: it tries TLS but silently falls back to an unencrypted connection, and it never checks the server's certificate. Set sslmode=require to insist on encryption, or verify-full to also confirm you are talking to the right server. The warning doesn't appear for localhost or a Unix socket.",
+        ],
+      },
+      {
         heading: "When it helps",
         list: [
           {

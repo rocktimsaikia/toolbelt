@@ -162,7 +162,7 @@ export const TOOLS = {
     seoTitle: "Database URL Parser: Read Any Connection String",
     description: "See what every part of a database connection string means",
     seoDescription:
-      "Paste a Postgres, MySQL, MongoDB, Redis, or SQLite connection URL to see its user, host, port, database, and options, each explained. Runs in your browser.",
+      "Paste a Postgres, MySQL, MongoDB, Redis, or SQLite connection URL to see each part explained, a redacted copy, and libpq, env var, and JDBC versions. Runs in your browser.",
     slug: "database-url-parser",
     category: "Web",
     icon: "database",
