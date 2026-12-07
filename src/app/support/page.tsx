@@ -1,5 +1,5 @@
 import { generateSeo } from "@/lib/seo";
-import { ArrowLeftIcon, CheckIcon } from "@radix-ui/react-icons";
+import { ArrowLeft, Check } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = generateSeo({
@@ -49,8 +49,9 @@ export default function SupportPage() {
         <ul className="space-y-4">
           {SUPPORT_ITEMS.map((item) => (
             <li key={item.id} className="flex items-start gap-3">
-              <CheckIcon
+              <Check
                 className="mt-1 h-4 w-4 shrink-0 text-success"
+                strokeWidth={2}
                 aria-hidden="true"
               />
               <span>{item.text}</span>
@@ -61,7 +62,7 @@ export default function SupportPage() {
           href="/"
           className="mt-8 inline-flex items-center gap-2 font-medium hover:underline underline-offset-4"
         >
-          <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
           Back to Tools
         </Link>
       </section>

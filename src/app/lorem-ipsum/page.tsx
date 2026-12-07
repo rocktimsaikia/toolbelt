@@ -5,7 +5,7 @@ import ToolsHeader from "@/components/tools-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TOOLS } from "@/constants/tools";
-import { ReloadIcon } from "@radix-ui/react-icons";
+import { RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const LOREM_WORDS = [
@@ -275,7 +275,12 @@ export default function LoremIpsumGenerator() {
             </div>
           </div>
           <Button className="mt-6 cursor-pointer" onClick={handleGenerateText}>
-            Generate New Text <ReloadIcon className="inline-block ml-1" />
+            Generate New Text{" "}
+            <RotateCw
+              aria-hidden="true"
+              className="inline-block ml-1 h-4 w-4"
+              strokeWidth={2}
+            />
           </Button>
         </div>
       </div>

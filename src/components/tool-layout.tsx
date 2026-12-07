@@ -20,7 +20,7 @@ export default function ToolLayout({
   children,
 }: Readonly<{ slug: Slug; children: React.ReactNode }>) {
   return (
-    <div className="w-full max-w-[1084px]">
+    <div className="w-full max-w-7xl px-4">
       {children}
       <ToolGuide slug={slug} />
       <Faq faq={Faqs[slug]} />

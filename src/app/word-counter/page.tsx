@@ -82,7 +82,7 @@ export default function WordCounter() {
         <div className="flex flex-col items-start w-full">
           <p className="mb-2 lg:text-lg font-semibold">Text</p>
           <textarea
-            className="w-full h-40 lg:h-[200px] border border-border rounded p-3 resize-none dark:bg-input/30 font-mono text-sm"
+            className="w-full h-40 lg:h-[200px] border border-border rounded-lg p-3 resize-none dark:bg-input/30 font-mono text-sm transition-colors"
             value={inputText}
             spellCheck={false}
             placeholder="Enter your text here to count words, characters, sentences, and more…"

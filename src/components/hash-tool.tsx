@@ -10,7 +10,7 @@ import {
   hashBytes,
   hashText,
 } from "@/lib/hash.ts";
-import { CheckCircledIcon, Cross2Icon, UploadIcon } from "@radix-ui/react-icons";
+import { CheckCircle2, Upload, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 type Props = {
@@ -75,7 +75,7 @@ export default function HashTool({ tool, sample, initialHashes, primary }: Props
         <>
           <PanelHeader htmlFor="hash-input" label="Text">
             <label className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded border border-border px-3 text-sm font-medium transition-colors hover:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand lg:h-9">
-              <UploadIcon aria-hidden="true" />
+              <Upload aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
               Hash a file
               <input
                 type="file"
@@ -108,7 +108,7 @@ export default function HashTool({ tool, sample, initialHashes, primary }: Props
               onClick={() => setSource({ kind: "text" })}
               className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded border border-border px-3 text-sm font-medium transition-colors hover:bg-muted lg:h-9"
             >
-              <Cross2Icon aria-hidden="true" />
+              <X aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
               Back to text
             </button>
           </PanelHeader>
@@ -160,7 +160,12 @@ export default function HashTool({ tool, sample, initialHashes, primary }: Props
                 )}
                 {isMatch && (
                   <span className="ml-2 inline-flex items-center gap-1 font-sans text-xs font-medium text-success">
-                    <CheckCircledIcon aria-hidden="true" /> Matches
+                    <CheckCircle2
+                      aria-hidden="true"
+                      className="h-4 w-4"
+                      strokeWidth={2}
+                    />{" "}
+                    Matches
                   </span>
                 )}
               </dd>

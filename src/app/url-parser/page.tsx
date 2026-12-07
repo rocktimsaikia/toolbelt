@@ -5,7 +5,7 @@ import ToolError, { errorProps } from "@/components/tool-error";
 import ToolsHeader from "@/components/tools-header";
 import { TOOLS } from "@/constants/tools";
 import { type Decoded, type ParsedUrl, type QueryParam, parseUrl } from "@/lib/parse-url";
-import { ChevronDownIcon } from "@radix-ui/react-icons";
+import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const EXAMPLE_URL =
@@ -48,8 +48,9 @@ function Section({
     <details open className="group w-full">
       <summary className="mb-2 flex w-fit cursor-pointer list-none items-center gap-2 rounded [&::-webkit-details-marker]:hidden">
         {heading}
-        <ChevronDownIcon
-          className="text-muted-foreground transition-transform group-[:not([open])]:-rotate-90"
+        <ChevronDown
+          className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-[:not([open])]:-rotate-90"
+          strokeWidth={2}
           aria-hidden="true"
         />
       </summary>

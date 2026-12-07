@@ -5,7 +5,7 @@ import ToolsHeader from "@/components/tools-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TOOLS } from "@/constants/tools";
-import { ReloadIcon } from "@radix-ui/react-icons";
+import { RotateCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function JSONToJavascript() {
@@ -45,7 +45,7 @@ export default function JSONToJavascript() {
           </PanelHeader>
           <textarea
             aria-labelledby="password-output"
-            className="w-full lg:w-[572px] lg:h-[126px] border border-border rounded p-3 resize-none bg-muted text-foreground cursor-default font-mono text-sm"
+            className="w-full lg:w-[572px] lg:h-[126px] border border-border rounded-lg p-3 resize-none bg-muted text-foreground cursor-default font-mono text-sm transition-colors"
             value={password}
             readOnly
             placeholder="Your password will appear here…"
@@ -107,7 +107,12 @@ export default function JSONToJavascript() {
             className="mt-5 cursor-pointer"
             onClick={() => void handleGeneratePassword()}
           >
-            Generate Password <ReloadIcon className="inline-block" />
+            Generate Password{" "}
+            <RotateCw
+              aria-hidden="true"
+              className="inline-block h-4 w-4"
+              strokeWidth={2}
+            />
           </Button>
         </div>
       </div>

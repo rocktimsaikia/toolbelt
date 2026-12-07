@@ -14,7 +14,7 @@ import {
   minifyJson,
   parseJson,
 } from "@/lib/json-tools.ts";
-import { CheckCircledIcon } from "@radix-ui/react-icons";
+import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 
 export type JsonMode = "format" | "validate" | "minify";
@@ -141,7 +141,11 @@ export default function JsonTool({ tool, mode }: { tool: Tool; mode: JsonMode })
             className="mt-2 flex min-h-5 items-center gap-1.5 text-sm"
           >
             {status && mode !== "minify" && (
-              <CheckCircledIcon aria-hidden="true" className="text-success" />
+              <CheckCircle2
+                aria-hidden="true"
+                className="h-4 w-4 text-success"
+                strokeWidth={2}
+              />
             )}
             <span
               className={mode === "minify" ? "text-muted-foreground" : "text-success"}

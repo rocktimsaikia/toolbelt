@@ -170,6 +170,16 @@
   input {
     caret-color: var(--brand);
   }
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--brand) 25%, transparent);
+  }
+  textarea[aria-invalid="true"]:focus-visible {
+    border-color: var(--destructive);
+    box-shadow: 0 0 0 3px
+      color-mix(in oklch, var(--destructive) 25%, transparent);
+  }
 }
 
 @keyframes appear {

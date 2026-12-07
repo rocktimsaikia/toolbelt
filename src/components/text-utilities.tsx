@@ -6,7 +6,7 @@ import SegmentedControl from "@/components/segmented-control";
 import ToolError, { errorProps } from "@/components/tool-error";
 import ToolsHeader from "@/components/tools-header";
 import { TOOLS, type Tool } from "@/constants/tools";
-import { ArrowLeftIcon, ArrowUpIcon } from "@radix-ui/react-icons";
+import { ArrowLeft, ArrowUp } from "lucide-react";
 import {
   camelCase,
   capitalCase,
@@ -512,8 +512,16 @@ export default function TextUtilities({ initialMode: mode, tool }: Props) {
                 disabled={!outputString || outputString === inputString}
                 className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded border border-border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent lg:h-9"
               >
-                <ArrowUpIcon aria-hidden="true" className="lg:hidden" />
-                <ArrowLeftIcon aria-hidden="true" className="hidden lg:block" />
+                <ArrowUp
+                  aria-hidden="true"
+                  className="h-4 w-4 lg:hidden"
+                  strokeWidth={2}
+                />
+                <ArrowLeft
+                  aria-hidden="true"
+                  className="hidden h-4 w-4 lg:block"
+                  strokeWidth={2}
+                />
                 Apply to Input
               </button>
               <Clipboard text={outputString} />

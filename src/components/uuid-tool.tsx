@@ -6,7 +6,7 @@ import ToolError, { errorProps } from "@/components/tool-error";
 import ToolsHeader from "@/components/tools-header";
 import type { Tool } from "@/constants/tools";
 import { MAX_COUNT, type UuidVersion, formatUuid, uuidv4, uuidv7 } from "@/lib/uuid.ts";
-import { DownloadIcon, ReloadIcon } from "@radix-ui/react-icons";
+import { Download, RotateCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 // "uuid" and "guid" are the same identifier under two names; the GUID page just speaks
@@ -114,7 +114,7 @@ export default function UuidTool({ tool, kind }: { tool: Tool; kind: Kind }) {
             disabled={!output}
             className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded border border-border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground lg:h-9"
           >
-            Download <DownloadIcon aria-hidden="true" />
+            Download <Download aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
           </button>
           <Clipboard text={output} />
         </PanelHeader>
@@ -132,7 +132,7 @@ export default function UuidTool({ tool, kind }: { tool: Tool; kind: Kind }) {
           disabled={!!countError}
           className="mt-3 inline-flex h-11 cursor-pointer items-center gap-2 rounded bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 lg:h-9"
         >
-          <ReloadIcon aria-hidden="true" />
+          <RotateCw aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
           Generate new {noun}s
         </button>
       </div>

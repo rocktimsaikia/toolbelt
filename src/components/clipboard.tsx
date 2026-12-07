@@ -1,6 +1,6 @@
 "use client";
 import { copyToClipboard } from "@/libs/common";
-import { CheckIcon, CopyIcon, CrossCircledIcon } from "@radix-ui/react-icons";
+import { Check, Copy, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface Props {
@@ -32,11 +32,11 @@ export default function Clipboard({ text, label }: Props) {
 
   const icon =
     status === "copied" ? (
-      <CheckIcon aria-hidden="true" className="text-success" />
+      <Check aria-hidden="true" className="h-4 w-4 text-success" strokeWidth={2} />
     ) : status === "failed" ? (
-      <CrossCircledIcon aria-hidden="true" className="text-destructive" />
+      <XCircle aria-hidden="true" className="h-4 w-4 text-destructive" strokeWidth={2} />
     ) : (
-      <CopyIcon aria-hidden="true" />
+      <Copy aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
     );
 
   return (
@@ -47,7 +47,7 @@ export default function Clipboard({ text, label }: Props) {
           onClick={handleCopy}
           disabled={!text}
           aria-label={`Copy ${label}`}
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 lg:h-8 lg:w-8"
+          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-all duration-150 hover:bg-muted hover:text-foreground active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50 lg:h-8 lg:w-8"
         >
           {icon}
         </button>
@@ -56,7 +56,7 @@ export default function Clipboard({ text, label }: Props) {
           type="button"
           onClick={handleCopy}
           disabled={!text}
-          className="inline-flex h-11 min-w-[9.5rem] cursor-pointer items-center justify-center gap-1.5 rounded border border-border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent lg:h-9"
+          className="inline-flex h-11 min-w-[9.5rem] cursor-pointer items-center justify-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium transition-all duration-150 hover:bg-muted active:scale-[0.98] disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent lg:h-9"
         >
           {status === "copied" ? (
             <span className="inline-flex items-center gap-1.5 text-success">

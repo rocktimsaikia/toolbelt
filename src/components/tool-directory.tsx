@@ -104,27 +104,27 @@ export default function ToolDirectory({ tools }: Props) {
           {groups.map(({ category, tools }) => (
             <section key={category}>
               <div className="mb-3 flex items-baseline gap-2">
-                <h2 className="text-sm font-semibold text-foreground">{category}</h2>
+                <h2 className="text-sm font-semibold tracking-tight text-foreground">
+                  {category}
+                </h2>
                 <span className="font-mono text-xs tabular-nums text-muted-foreground">
                   {tools.length}
                 </span>
               </div>
-              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-x-6">
                 {tools.map((tool) => (
-                  <li key={tool.slug}>
+                  <li key={tool.slug} className="border-b border-border">
                     <Link
                       href={`/${tool.slug}`}
-                      className={`group flex h-full items-start gap-3 rounded-lg border bg-card p-4 hover:border-foreground/30 hover:no-underline transition-colors ${
-                        needle && tool === firstMatch
-                          ? "border-foreground/30"
-                          : "border-border"
+                      className={`group flex h-full items-start gap-3.5 rounded-lg px-3 py-4 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-muted/60 hover:no-underline active:scale-[0.99] ${
+                        needle && tool === firstMatch ? "bg-muted/50" : ""
                       }`}
                     >
-                      <span className="mt-0.5 shrink-0 text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground transition-colors">
+                      <span className="mt-0.5 shrink-0 text-muted-foreground transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:text-brand group-focus-visible:text-brand">
                         {Icons[tool.icon] || Icons.code}
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-card-foreground">
+                        <span className="block text-sm font-semibold text-foreground">
                           {tool.name}
                         </span>
                         <span className="mt-0.5 block text-sm text-muted-foreground">

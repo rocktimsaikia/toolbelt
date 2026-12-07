@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="max-w-6xl w-full mx-auto px-4">
+    <div className="max-w-7xl w-full mx-auto px-4">
       <header className="pt-4 pb-6">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           Developer tools for everyday chores

@@ -5,7 +5,7 @@ import Link from "next/link";
 export default function Navbar() {
   return (
     <nav className="row-start-1 w-full flex items-center justify-center">
-      <div className="max-w-6xl w-full flex items-center justify-between px-4">
+      <div className="max-w-7xl w-full flex items-center justify-between px-4">
         <Link href="/" className="flex items-center">
           <Image
             // Pre-sized for 2x screens; the Workers deploy serves /_next/image unresized
