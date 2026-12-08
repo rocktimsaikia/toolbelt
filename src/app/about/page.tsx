@@ -63,8 +63,7 @@ export default function AboutPage() {
 
       <h2>Keeping it free</h2>
       <p>
-        The tools are free and will stay free. The site may show ads to cover its costs,
-        and you can also <Link href="/support">support development</Link> directly.
+        The tools are free and will stay free. The site may show ads to cover its costs.
       </p>
 
       <p>

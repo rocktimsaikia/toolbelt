@@ -21,15 +21,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/support"
-            className="flex items-center px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
-          >
-            Support Us
-          </Link>
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
       </div>
     </nav>
   );

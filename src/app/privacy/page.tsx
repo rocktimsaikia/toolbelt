@@ -113,8 +113,8 @@ export default function PrivacyPage() {
 
       <h2>Links to other sites</h2>
       <p>
-        Pages link to sites such as GitHub and Buy Me a Coffee. Their own privacy policies
-        apply once you leave Toolbelt.
+        Pages link to other sites, such as GitHub. Their own privacy policies apply once
+        you leave Toolbelt.
       </p>
 
       <h2>Children</h2>
