@@ -23,6 +23,23 @@ export const metadata = generateSeo();
 // Set per deployment so forks and clones never report into this site's analytics
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
+// Google consent mode: EEA, UK, and Swiss visitors start with storage denied (cookieless
+// pings only) until a consent banner grants it; everyone else starts granted
+const CONSENT_REGIONS = [
+  ..."AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split(
+    " ",
+  ),
+  ..."IS LI NO GB CH".split(" "),
+];
+const consentDefault = (state: "granted" | "denied", regions?: string[]) =>
+  `gtag('consent','default',${JSON.stringify({
+    ad_storage: state,
+    ad_user_data: state,
+    ad_personalization: state,
+    analytics_storage: state,
+    ...(regions && { region: regions, wait_for_update: 500 }),
+  })});`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -43,7 +60,7 @@ export default function RootLayout({
         {gaId ? (
           <>
             <Script id="google-analytics-init" strategy="lazyOnload">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}${consentDefault("denied", CONSENT_REGIONS)}${consentDefault("granted")}gtag('js',new Date());gtag('config','${gaId}');`}
             </Script>
             <Script
               id="google-analytics"
