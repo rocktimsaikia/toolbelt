@@ -1,13 +1,12 @@
 /* Hallmark · genre: modern-minimal · macrostructure: Catalogue (grouped) · tone: utilitarian
  * features: icon cards per category · nav: unchanged · footer: Ft2
- * theme: project tokens (globals.css, cool-tinted neutrals, Geist + Geist Mono)
+ * theme: project tokens (globals.css, warm-tinted neutrals, Geist + Geist Mono)
  * pre-emit critique: P4 H4 E4 S4 R5 V4
  */
 "use client";
-import { Icons } from "@/components/ui/icons";
+import ToolCard from "@/components/tool-card";
 import { CATEGORIES, type Tool } from "@/constants/tools";
 import { Search, X } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -111,27 +110,10 @@ export default function ToolDirectory({ tools }: Props) {
                   {tools.length}
                 </span>
               </div>
-              <ul className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-x-6">
+              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {tools.map((tool) => (
-                  <li key={tool.slug} className="border-b border-border">
-                    <Link
-                      href={`/${tool.slug}`}
-                      className={`group flex h-full items-start gap-3.5 rounded-lg px-3 py-4 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-muted/60 hover:no-underline active:scale-[0.99] ${
-                        needle && tool === firstMatch ? "bg-muted/50" : ""
-                      }`}
-                    >
-                      <span className="mt-0.5 shrink-0 text-muted-foreground transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:text-brand group-focus-visible:text-brand">
-                        {Icons[tool.icon] || Icons.code}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-foreground">
-                          {tool.name}
-                        </span>
-                        <span className="mt-0.5 block text-sm text-muted-foreground">
-                          {tool.description}
-                        </span>
-                      </span>
-                    </Link>
+                  <li key={tool.slug}>
+                    <ToolCard tool={tool} highlight={!!needle && tool === firstMatch} />
                   </li>
                 ))}
               </ul>
