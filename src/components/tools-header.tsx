@@ -17,7 +17,9 @@ export default function ToolsHeader({ tool }: Props) {
           {tool.slug !== "whats-my-ip" && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs">
               <span className="h-1.5 w-1.5 rounded-full bg-success" />
-              Runs in your browser, nothing uploaded
+              {tool.category === "PDF & images"
+                ? "100% Local Processing — Files Never Leave Your Device."
+                : "Runs in your browser, nothing uploaded"}
             </span>
           )}
         </div>

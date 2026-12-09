@@ -14,6 +14,7 @@ const TINT: Record<Tool["category"], string> = {
     "bg-orange-500/12 text-orange-700 ring-orange-500/25 dark:text-orange-300",
   Text: "bg-amber-500/14 text-amber-700 ring-amber-500/30 dark:text-amber-300",
   Generate: "bg-rose-500/12 text-rose-700 ring-rose-500/25 dark:text-rose-300",
+  "PDF & images": "bg-blue-500/12 text-blue-700 ring-blue-500/25 dark:text-blue-300",
   Web: "bg-teal-500/12 text-teal-700 ring-teal-500/25 dark:text-teal-300",
 };
 
