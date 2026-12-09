@@ -14,6 +14,7 @@
     "deploy": "pnpm run build:cloudflare && opennextjs-cloudflare deploy"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
     "@codemirror/lang-javascript": "^6.2.3",
     "@codemirror/lang-json": "^6.0.1",
     "@next/third-parties": "^15.4.3",
@@ -42,6 +43,7 @@
     "lucide-react": "^0.485.0",
     "next": "15.2.8",
     "next-remove-imports": "^1.0.12",
+    "pdfjs-dist": "^6.5.438",
     "quicktype-core": "^26.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

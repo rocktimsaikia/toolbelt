@@ -9,6 +9,18 @@ const MAX_LINKS = 8;
 
 // Complementary cross-links surfaced first so closely related tools reinforce each other
 const COMPLEMENTARY_TOOLS: Partial<Record<Slug, Slug[]>> = {
+  "redact-bank-statement-pdf": ["compress-pdf-to-500kb", "redact-tax-return-pdf"],
+  "compress-pdf-to-500kb": ["redact-bank-statement-pdf", "compress-pdf-to-200kb"],
+  "compress-pdf-to-200kb": ["compress-pdf-to-500kb", "compress-pdf-for-ucas"],
+  "redact-ssn-from-pdf": ["redact-tax-return-pdf", "redact-bank-statement-pdf"],
+  "redact-tax-return-pdf": ["redact-ssn-from-pdf", "redact-bank-statement-pdf"],
+  "redact-contract-pdf": ["redact-ssn-from-pdf", "compress-pdf-to-500kb"],
+  "compress-pdf-for-uscis": ["compress-us-visa-photo-240kb", "compress-pdf-to-500kb"],
+  "compress-pdf-for-ucas": ["compress-pdf-for-uscis", "compress-pdf-to-500kb"],
+  "compress-us-visa-photo-240kb": ["compress-image-to-100kb", "compress-pdf-for-uscis"],
+  "compress-image-to-100kb": ["compress-us-visa-photo-240kb"],
+  "uk-passport-photo-checker": ["uk-visa-photo-checker"],
+  "uk-visa-photo-checker": ["uk-passport-photo-checker"],
   "unix-timestamp-converter": ["epoch-converter", "cron-expression-generator"],
   "epoch-converter": ["unix-timestamp-converter", "cron-expression-generator"],
   "cron-expression-generator": ["unix-timestamp-converter", "epoch-converter"],

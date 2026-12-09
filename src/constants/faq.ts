@@ -1,4 +1,5 @@
 import { type Slug, tools } from "@/constants/tools";
+import { LOCAL_TOOLS, type LocalSlug } from "./local-tools";
 
 // Built from TOOLS so the answer never goes stale when a tool is added
 const visibleTools = tools.filter((tool) => !("hide" in tool));
@@ -658,6 +659,9 @@ const JSON_TO_RUST_FAQ: Faq[] = [
 ];
 
 export const Faqs: Record<Slug, Faq[]> = {
+  ...(Object.fromEntries(
+    Object.entries(LOCAL_TOOLS).map(([slug, route]) => [slug, route.faq]),
+  ) as Record<LocalSlug, Faq[]>),
   "json-to-go": JSON_TO_GO_FAQ,
   "json-to-csharp": JSON_TO_CSHARP_FAQ,
   "json-to-java": JSON_TO_JAVA_FAQ,

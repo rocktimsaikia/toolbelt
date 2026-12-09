@@ -5,6 +5,7 @@ import ToolGuide from "@/components/tool-guide";
 import { Faqs } from "@/constants/faq";
 import { type Slug, TOOLS } from "@/constants/tools";
 import { generateSeo } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const toolMetadata = (slug: Slug) =>
   generateSeo({
@@ -18,9 +19,10 @@ export const toolMetadata = (slug: Slug) =>
 export default function ToolLayout({
   slug,
   children,
-}: Readonly<{ slug: Slug; children: React.ReactNode }>) {
+  className,
+}: Readonly<{ slug: Slug; children: React.ReactNode; className?: string }>) {
   return (
-    <div className="w-full max-w-7xl px-4">
+    <div className={cn("w-full max-w-7xl px-4", className)}>
       {children}
       <ToolGuide slug={slug} />
       <Faq faq={Faqs[slug]} />
