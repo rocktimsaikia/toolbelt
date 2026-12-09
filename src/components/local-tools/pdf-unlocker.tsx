@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { type UnlockResult, unlockPdf } from "@/lib/local-tools/edit-pdf";
 import { CircleCheck, Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Download, errorStyle, inputStyle } from "./file-controls";
 import PdfResultLinks from "./pdf-result-links";
 import {
@@ -25,12 +25,14 @@ const errors = {
 export default function PdfUnlocker() {
   const [file, setFile] = useState<File>();
   const [status, setStatus] = useState<UnlockResult>();
-  const [password, setPassword] = useState("");
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const [hasPassword, setHasPassword] = useState(false);
   const [show, setShow] = useState(false);
   const [working, setWorking] = useState(false);
 
   function clearPassword() {
-    setPassword("");
+    if (passwordInput.current) passwordInput.current.value = "";
+    setHasPassword(false);
     setShow(false);
   }
 
@@ -46,6 +48,11 @@ export default function PdfUnlocker() {
     } finally {
       setWorking(false);
     }
+  }
+
+  function submitPassword() {
+    const password = passwordInput.current?.value;
+    if (file && password && !working) void inspect(file, password);
   }
 
   const showPassword = status?.kind === "password" || status?.kind === "wrong";
@@ -102,27 +109,34 @@ export default function PdfUnlocker() {
         </div>
         <div className={pdfSidebar}>
           {showPassword && (
-            <form
-              className="space-y-3"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (file && password && !working) void inspect(file, password);
-              }}
-            >
+            <div className="space-y-3">
               <label className="block text-sm font-semibold" htmlFor="pdf-password">
                 PDF password
               </label>
               <div className="flex items-center gap-2">
+                {/* A PDF password is a local file input. Avoid exposing it as a login field. */}
                 <input
+                  ref={passwordInput}
                   id="pdf-password"
-                  type={show ? "text" : "password"}
+                  type="text"
                   autoComplete="off"
                   autoCapitalize="none"
+                  autoCorrect="off"
                   spellCheck={false}
-                  className={`w-full min-w-0 ${inputStyle}`}
-                  value={password}
+                  className={`w-full min-w-0 ${inputStyle} ${show ? "" : "[-webkit-text-security:disc]"}`}
                   disabled={working}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) => setHasPassword(Boolean(event.currentTarget.value))}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                    event.preventDefault();
+                    submitPassword();
+                  }}
+                  onCopy={(event) => {
+                    if (!show) event.preventDefault();
+                  }}
+                  onCut={(event) => {
+                    if (!show) event.preventDefault();
+                  }}
                 />
                 <Button
                   type="button"
@@ -135,10 +149,15 @@ export default function PdfUnlocker() {
                   {show ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
                 </Button>
               </div>
-              <Button type="submit" disabled={!password || working} className={pdfAction}>
+              <Button
+                type="button"
+                disabled={!hasPassword || working}
+                className={pdfAction}
+                onClick={submitPassword}
+              >
                 Unlock PDF
               </Button>
-            </form>
+            </div>
           )}
           <p className="text-sm leading-relaxed text-muted-foreground">
             This tool permanently removes a password you already know (or permission
