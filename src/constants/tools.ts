@@ -4,11 +4,13 @@ export type Slug = keyof typeof TOOLS;
 
 // Homepage groups, in display order
 export const CATEGORIES = [
-  "Convert",
-  "Data formats",
+  "JSON & data formats",
+  "JSON to code",
   "Encode & decode",
+  "Hash",
   "Text",
   "Generate",
+  "Numbers, dates & colors",
   "Web",
 ] as const;
 
@@ -33,7 +35,7 @@ export const TOOLS = {
     seoDescription:
       "Paste a JavaScript object or JSON and get TypeScript types instantly. A free online JSON to TypeScript converter that runs entirely in your browser.",
     slug: "json-to-ts",
-    category: "Convert",
+    category: "JSON to code",
     icon: "json",
   },
   "json-to-go": {
@@ -43,7 +45,7 @@ export const TOOLS = {
     seoDescription:
       "Convert JSON to Go structs online, with json tags, nested types, time.Time for dates, and pointers for optional fields. Runs in your browser.",
     slug: "json-to-go",
-    category: "Convert",
+    category: "JSON to code",
     icon: "code",
   },
   "json-to-csharp": {
@@ -53,7 +55,7 @@ export const TOOLS = {
     seoDescription:
       "Convert JSON to C# classes online, with JsonPropertyName attributes, List<T>, and nullable types for optional fields. Free and runs in your browser.",
     slug: "json-to-csharp",
-    category: "Convert",
+    category: "JSON to code",
     icon: "code",
   },
   "json-to-java": {
@@ -63,7 +65,7 @@ export const TOOLS = {
     seoDescription:
       "Convert JSON to Java classes online: one POJO per object, with getters, setters, List<T>, and OffsetDateTime for dates. Free and runs in your browser.",
     slug: "json-to-java",
-    category: "Convert",
+    category: "JSON to code",
     icon: "code",
   },
   "json-to-pydantic": {
@@ -73,7 +75,7 @@ export const TOOLS = {
     seoDescription:
       "Convert JSON to Pydantic models online, with nested BaseModel classes, datetime fields, and optional values set to None. Free and runs in your browser.",
     slug: "json-to-pydantic",
-    category: "Convert",
+    category: "JSON to code",
     icon: "code",
   },
   "json-to-zod": {
@@ -83,7 +85,7 @@ export const TOOLS = {
     seoDescription:
       "Convert JSON to a Zod schema online, with nested objects, optional fields, dates, and an inferred TypeScript type for each schema. Runs in your browser.",
     slug: "json-to-zod",
-    category: "Convert",
+    category: "JSON to code",
     icon: "code",
   },
   "json-to-rust": {
@@ -93,7 +95,7 @@ export const TOOLS = {
     seoDescription:
       "Convert JSON to Rust structs online, with Serialize and Deserialize derives, Vec<T>, and Option<T> for optional fields. Free and runs in your browser.",
     slug: "json-to-rust",
-    category: "Convert",
+    category: "JSON to code",
     icon: "code",
   },
   "numbers-to-words": {
@@ -103,7 +105,7 @@ export const TOOLS = {
     seoDescription:
       "Convert numbers to words online, with optional currency and locale formats for cheques, invoices, and legal documents. Free, fast, and instant.",
     slug: "numbers-to-words",
-    category: "Convert",
+    category: "Numbers, dates & colors",
     icon: "hash",
   },
   "rupees-in-words": {
@@ -113,7 +115,7 @@ export const TOOLS = {
     seoDescription:
       "Convert an amount in Indian rupees to words for cheques and invoices: lakh and crore, paise, Hindi wording, and the same amount in millions. Free and instant.",
     slug: "rupees-in-words",
-    category: "Convert",
+    category: "Numbers, dates & colors",
     icon: "rupee",
   },
   "password-generator": {
@@ -194,7 +196,7 @@ export const TOOLS = {
     seoDescription:
       "Generate MD5, SHA-1, SHA-256, SHA-384, and SHA-512 hashes of text or files at once, and check a download against its checksum. Runs in your browser.",
     slug: "hash-generator",
-    category: "Encode & decode",
+    category: "Hash",
     icon: "shield",
   },
   "md5-generator": {
@@ -204,7 +206,7 @@ export const TOOLS = {
     seoDescription:
       "Generate the MD5 hash of text or a file online and verify MD5 checksums of downloads. Free, instant, and private: nothing leaves your browser.",
     slug: "md5-generator",
-    category: "Encode & decode",
+    category: "Hash",
     icon: "shield",
   },
   "sha1-generator": {
@@ -214,7 +216,7 @@ export const TOOLS = {
     seoDescription:
       "Generate the SHA-1 hash of text or a file online and verify SHA-1 checksums. Free, instant, and private: files are hashed in your browser, never uploaded.",
     slug: "sha1-generator",
-    category: "Encode & decode",
+    category: "Hash",
     icon: "shield",
   },
   "sha256-generator": {
@@ -224,7 +226,7 @@ export const TOOLS = {
     seoDescription:
       "Generate the SHA-256 hash of text or a file online and verify SHA-256 checksums of downloads. Free, instant, and private: nothing leaves your browser.",
     slug: "sha256-generator",
-    category: "Encode & decode",
+    category: "Hash",
     icon: "shield",
   },
   "sha512-generator": {
@@ -234,7 +236,7 @@ export const TOOLS = {
     seoDescription:
       "Generate the SHA-512 hash of text or a file online and verify SHA-512 checksums. Free, instant, and private: files are hashed in your browser, never uploaded.",
     slug: "sha512-generator",
-    category: "Encode & decode",
+    category: "Hash",
     icon: "shield",
   },
   "html-escape": {
@@ -344,7 +346,7 @@ export const TOOLS = {
     seoDescription:
       "Convert a Unix timestamp to a date in UTC and your time zone, or a date to a timestamp. Reads seconds, milliseconds, microseconds, and nanoseconds.",
     slug: "unix-timestamp-converter",
-    category: "Convert",
+    category: "Numbers, dates & colors",
     icon: "calendar",
   },
   "epoch-converter": {
@@ -354,7 +356,7 @@ export const TOOLS = {
     seoDescription:
       "Convert epoch time to a human-readable date and back. See the current epoch time live, in seconds or milliseconds, with UTC and local time side by side.",
     slug: "epoch-converter",
-    category: "Convert",
+    category: "Numbers, dates & colors",
     icon: "calendar",
   },
   "color-converter": {
@@ -364,7 +366,7 @@ export const TOOLS = {
     seoDescription:
       "Convert colors between HEX, RGB, RGBA, and HSL with a live preview. A free online color code converter for designers and developers.",
     slug: "color-converter",
-    category: "Convert",
+    category: "Numbers, dates & colors",
     icon: "palette",
   },
   "word-counter": {
@@ -384,7 +386,7 @@ export const TOOLS = {
     seoDescription:
       "Format and beautify JSON online. Paste minified or messy JSON and get readable, indented output, with any error pointed out by line. Free and private.",
     slug: "json-formatter",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "braces",
   },
   "json-validator": {
@@ -394,7 +396,7 @@ export const TOOLS = {
     seoDescription:
       "Validate JSON online and find errors fast. See the exact line and column of the problem, with a plain explanation of how to fix it. Free and private.",
     slug: "json-validator",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "braces",
   },
   "json-minifier": {
@@ -404,7 +406,7 @@ export const TOOLS = {
     seoDescription:
       "Minify JSON online by removing spaces and line breaks. See the size before and after, then copy compact JSON for APIs and configs. Free and private.",
     slug: "json-minifier",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "braces",
   },
   "json-to-yaml": {
@@ -414,7 +416,7 @@ export const TOOLS = {
     seoDescription:
       "Convert JSON to YAML online. Paste an object or API response and get readable YAML for Kubernetes, Docker Compose, or CI config. Runs in your browser.",
     slug: "json-to-yaml",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
   "yaml-to-json": {
@@ -424,7 +426,7 @@ export const TOOLS = {
     seoDescription:
       "Convert YAML to JSON online. Paste a Kubernetes manifest, Compose file, or config and get formatted JSON, with anchors resolved. Runs in your browser.",
     slug: "yaml-to-json",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
   "json-to-csv": {
@@ -434,7 +436,7 @@ export const TOOLS = {
     seoDescription:
       "Convert a JSON array to CSV online. Each object becomes a row and each key a column, ready for Excel or Google Sheets. Free, private, and instant.",
     slug: "json-to-csv",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
   "csv-to-json": {
@@ -444,7 +446,7 @@ export const TOOLS = {
     seoDescription:
       "Convert CSV to JSON online. The header row becomes the keys and each row becomes an object in a JSON array. Free, private, and runs in your browser.",
     slug: "csv-to-json",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
   "xml-to-json": {
@@ -454,7 +456,7 @@ export const TOOLS = {
     seoDescription:
       "Convert XML to JSON online. Elements become keys and repeated elements become arrays, so you can work with XML feeds and SOAP responses as JSON.",
     slug: "xml-to-json",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
   "json-to-xml": {
@@ -464,7 +466,7 @@ export const TOOLS = {
     seoDescription:
       "Convert JSON to XML online. Keys become elements and arrays become repeated elements, with readable indentation. Free, private, and in your browser.",
     slug: "json-to-xml",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
   "toml-to-json": {
@@ -474,7 +476,7 @@ export const TOOLS = {
     seoDescription:
       "Convert TOML to JSON online. Paste pyproject.toml, Cargo.toml, or any TOML config and get formatted JSON with tables as nested objects. Runs in your browser.",
     slug: "toml-to-json",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
   "json-to-toml": {
@@ -484,7 +486,7 @@ export const TOOLS = {
     seoDescription:
       "Convert JSON to TOML online. Nested objects become [tables] and lists of objects become [[arrays of tables]]. Free, private, and runs in your browser.",
     slug: "json-to-toml",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
   "yaml-to-toml": {
@@ -494,7 +496,7 @@ export const TOOLS = {
     seoDescription:
       "Convert YAML to TOML online. Move a YAML config to TOML for Python, Rust, or Hugo projects, with nested maps turned into [tables]. Free and private.",
     slug: "yaml-to-toml",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
   "toml-to-yaml": {
@@ -504,7 +506,7 @@ export const TOOLS = {
     seoDescription:
       "Convert TOML to YAML online. Paste a Cargo.toml, pyproject.toml, or other TOML config and get indented YAML back. Free, private, and in your browser.",
     slug: "toml-to-yaml",
-    category: "Data formats",
+    category: "JSON & data formats",
     icon: "arrowUpDown",
   },
 } as const;

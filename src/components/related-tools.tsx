@@ -4,6 +4,8 @@ import { type Slug, TOOLS, tools } from "@/constants/tools";
 import Link from "next/link";
 
 const MIN_LINKS = 6;
+// Big groups (13 data-format tools) would otherwise list a dozen links on every page
+const MAX_LINKS = 8;
 
 // Complementary cross-links surfaced first so closely related tools reinforce each other
 const COMPLEMENTARY_TOOLS: Partial<Record<Slug, Slug[]>> = {
@@ -54,7 +56,7 @@ export default function RelatedTools({ slug }: { slug: Slug }) {
   );
   const related = [...preferred, ...sameCategory, ...rest].slice(
     0,
-    Math.max(preferred.length + sameCategory.length, MIN_LINKS),
+    Math.min(Math.max(preferred.length + sameCategory.length, MIN_LINKS), MAX_LINKS),
   );
 
   return (
