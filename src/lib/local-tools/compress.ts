@@ -55,13 +55,11 @@ export async function compressPdf(
   file: File,
   limit: number,
 ): Promise<CompressionResult | undefined> {
-  const { openPdf, encrypted, rebuildPdf } = await import("./pdf");
+  const { openPdf, encrypted, rebuildPdf, PdfEncryptionError } = await import("./pdf");
   const pdf = await openPdf(file);
   try {
     if (await encrypted(pdf)) {
-      throw new Error(
-        "This PDF is encrypted. Choose an unencrypted copy. USCIS and UCAS require files without encryption or password protection.",
-      );
+      throw new PdfEncryptionError("encrypted");
     }
     if (file.size < limit) return { blob: new Blob([file], { type: "application/pdf" }) };
     const dpi = await highestUnder(24, 180, limit, (dpi) =>

@@ -9,7 +9,9 @@ import {
   compressImage,
   compressPdf,
 } from "@/lib/local-tools/compress";
+import { PdfEncryptionError } from "@/lib/local-tools/pdf";
 import { ArrowRight, CircleCheck } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import {
   Download,
@@ -97,6 +99,7 @@ export default function Compressor({ options }: { options: CompressorOptions }) 
   const [result, setResult] = useState<CompressionResult>();
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string>();
+  const [uscisEncryptionWarning, setUscisEncryptionWarning] = useState(false);
   const limit = custom ? Number(target) * 1000 : options.limit;
   const valid = Number.isSafeInteger(limit) && limit > 0;
   const targetLabel =
@@ -109,6 +112,7 @@ export default function Compressor({ options }: { options: CompressorOptions }) 
   function reset() {
     setResult(undefined);
     setError(undefined);
+    setUscisEncryptionWarning(false);
   }
 
   function chooseFile(next: File) {
@@ -133,6 +137,15 @@ export default function Compressor({ options }: { options: CompressorOptions }) 
             : "This file could not reach the target at the available quality settings. Try a larger target if your recipient allows it.",
         );
     } catch (cause) {
+      if (pdf && options.uscis && cause instanceof PdfEncryptionError) {
+        setUscisEncryptionWarning(true);
+        setError(
+          cause.kind === "password"
+            ? "Your PDF is password-protected. USCIS will reject it."
+            : "Your PDF is encrypted. USCIS requires an unencrypted file.",
+        );
+        return;
+      }
       setError(
         cause instanceof Error ? cause.message : "The file could not be compressed.",
       );
@@ -182,7 +195,19 @@ export default function Compressor({ options }: { options: CompressorOptions }) 
                   Pass · Meets the {targetLabel} size limit
                 </p>
               )}
-              {error && <p className={errorStyle}>Fail · {error}</p>}
+              {error && (
+                <p className={errorStyle}>
+                  Fail · {error}{" "}
+                  {uscisEncryptionWarning && (
+                    <Link
+                      href="/remove-password-from-pdf"
+                      className="font-medium underline underline-offset-2"
+                    >
+                      Unlock it locally first →
+                    </Link>
+                  )}
+                </p>
+              )}
             </div>
           </div>
           <div className={pdfSidebar}>

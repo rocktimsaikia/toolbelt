@@ -1,5 +1,5 @@
-import { LOCAL_TOOLS, type LocalSlug } from "./local-tools";
 import type { Icons } from "@/components/ui/icons";
+import { LOCAL_TOOLS, type LocalSlug } from "./local-tools";
 
 export type Slug = keyof typeof TOOLS;
 
@@ -32,7 +32,13 @@ export interface Tool {
 const localTools = Object.fromEntries(
   (Object.keys(LOCAL_TOOLS) as LocalSlug[]).map((slug) => {
     const { name, description, seoDescription, engine } = LOCAL_TOOLS[slug];
-    const icon = { redact: "shield", compress: "fileText", check: "search" } as const;
+    const icon = {
+      redact: "shield",
+      compress: "fileText",
+      check: "search",
+      unlock: "key",
+      trim: "scissors",
+    } as const;
     return [
       slug,
       {

@@ -9,13 +9,37 @@ const MAX_LINKS = 8;
 
 // Complementary cross-links surfaced first so closely related tools reinforce each other
 const COMPLEMENTARY_TOOLS: Partial<Record<Slug, Slug[]>> = {
-  "redact-bank-statement-pdf": ["compress-pdf-to-500kb", "redact-tax-return-pdf"],
+  "redact-bank-statement-pdf": [
+    "compress-pdf-to-500kb",
+    "unlock-bank-statement-pdf",
+    "remove-pages-from-pdf",
+    "redact-tax-return-pdf",
+  ],
+  "remove-password-from-pdf": [
+    "unlock-bank-statement-pdf",
+    "remove-pages-from-pdf",
+    "compress-pdf-for-uscis",
+  ],
+  "unlock-bank-statement-pdf": [
+    "redact-bank-statement-pdf",
+    "remove-password-from-pdf",
+    "remove-pages-from-pdf",
+  ],
+  "remove-pages-from-pdf": [
+    "compress-pdf-to-500kb",
+    "compress-pdf-for-uscis",
+    "redact-bank-statement-pdf",
+  ],
   "compress-pdf-to-500kb": ["redact-bank-statement-pdf", "compress-pdf-to-200kb"],
   "compress-pdf-to-200kb": ["compress-pdf-to-500kb", "compress-pdf-for-ucas"],
   "redact-ssn-from-pdf": ["redact-tax-return-pdf", "redact-bank-statement-pdf"],
   "redact-tax-return-pdf": ["redact-ssn-from-pdf", "redact-bank-statement-pdf"],
   "redact-contract-pdf": ["redact-ssn-from-pdf", "compress-pdf-to-500kb"],
-  "compress-pdf-for-uscis": ["compress-us-visa-photo-240kb", "compress-pdf-to-500kb"],
+  "compress-pdf-for-uscis": [
+    "remove-password-from-pdf",
+    "compress-us-visa-photo-240kb",
+    "compress-pdf-to-500kb",
+  ],
   "compress-pdf-for-ucas": ["compress-pdf-for-uscis", "compress-pdf-to-500kb"],
   "compress-us-visa-photo-240kb": ["compress-image-to-100kb", "compress-pdf-for-uscis"],
   "compress-image-to-100kb": ["compress-us-visa-photo-240kb"],

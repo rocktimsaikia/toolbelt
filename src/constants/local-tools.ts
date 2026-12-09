@@ -14,7 +14,7 @@ export type Detector =
   | "Price"
   | "Signature";
 export type CompressorOptions =
-  | { kind: "pdf"; limit: number; custom?: boolean }
+  | { kind: "pdf"; limit: number; custom?: boolean; uscis?: boolean }
   | { kind: "image" | "visa"; limit: number };
 
 type Route = {
@@ -23,12 +23,13 @@ type Route = {
   seoDescription: string;
   steps: string[];
   rules: Rule[];
-  source: Source;
+  source?: Source;
   faq: Faq[];
 } & (
   | { engine: "redact"; detectors: Detector[]; auto: boolean }
   | { engine: "compress"; options: CompressorOptions }
   | { engine: "check"; visa: boolean }
+  | { engine: "unlock" | "trim" }
 );
 
 const archives = {
@@ -59,6 +60,119 @@ const photoQuality: Rule = [
 const faq = (question: string, answer: string) => ({ question, answer });
 
 export const LOCAL_TOOLS = {
+  "remove-password-from-pdf": {
+    name: "Remove Password from PDF",
+    description:
+      "Use the password you already know to save a PDF that opens without a prompt.",
+    seoDescription:
+      "Remove a known PDF password on your device. Open password-protected PDFs and save an unencrypted copy without uploading files or passwords.",
+    engine: "unlock",
+    steps: [
+      "Choose the PDF you want to unlock.",
+      "Enter its opening password if prompted. Files that open without a password unlock automatically.",
+      "Download the unlocked copy and open it to confirm it no longer asks for a password.",
+    ],
+    rules: [
+      ["Opening password", "Enter an authorized password for the file when prompted."],
+      [
+        "Permission locks",
+        "A supported PDF that opens without a password can be saved as an unencrypted copy.",
+      ],
+      [
+        "Output",
+        "A separate PDF that can be opened without a password. Keep the original if you still need the protected version.",
+      ],
+    ],
+    faq: [
+      faq(
+        "Can I remove a PDF password if I forgot it?",
+        "Ask the sender for the password or an unlocked copy. The tool needs a valid password for a PDF that requires one to open.",
+      ),
+      faq(
+        "Why did my PDF unlock without asking for a password?",
+        "Some PDFs allow anyone to open them and still restrict actions such as printing or copying. The tool can remove those permission locks when the document opens with an empty password.",
+      ),
+      faq(
+        "What does unsupported encryption mean?",
+        "The PDF uses a security method this tool cannot read. Ask the sender for a copy protected by a standard PDF password or an unencrypted copy.",
+      ),
+    ],
+  },
+  "unlock-bank-statement-pdf": {
+    name: "Unlock a Bank Statement PDF",
+    description:
+      "Use the password from your bank to save an unlocked statement for a lender, accountant, or application.",
+    seoDescription:
+      "Unlock a bank statement PDF with the password from your bank and save an unencrypted copy. Your statement and password stay on your device.",
+    engine: "unlock",
+    steps: [
+      "Choose the original statement downloaded from your bank.",
+      "Enter the opening password exactly as the bank specifies. Check its email or app for the password format.",
+      "Download the unlocked statement. Check which pages and details the recipient needs before sharing.",
+    ],
+    rules: [
+      [
+        "Bank password",
+        "Check the download instructions for the required password or how to form it.",
+      ],
+      [
+        "Output",
+        "A separate statement PDF without its opening password. Store it where only authorized people can access it.",
+      ],
+    ],
+    faq: [
+      faq(
+        "Where do I find my bank statement password?",
+        "Look in the bank’s statement email, download screen, or secure inbox. Banks use different formats, so follow the example for your statement.",
+      ),
+      faq(
+        "Why isn’t my banking login password working?",
+        "The PDF’s opening password may be different from your online banking password. Check the instructions that came with the statement.",
+      ),
+      faq(
+        "Does unlocking hide account numbers or balances?",
+        "Unlocking changes the PDF’s protection. The account numbers, balances, and transaction details remain visible in the copy.",
+      ),
+    ],
+  },
+  "remove-pages-from-pdf": {
+    name: "Remove Pages from PDF",
+    description:
+      "Pick pages visually or type a range, then save the remaining pages at their original quality.",
+    seoDescription:
+      "Remove unwanted PDF pages by clicking thumbnails or entering page ranges. Download the remaining pages in order with text and vectors intact.",
+    engine: "trim",
+    steps: [
+      "Choose your PDF to see numbered page thumbnails.",
+      "Click pages to remove or enter a range such as 1, 3-5, 8.",
+      "Confirm the page count and download the trimmed PDF.",
+    ],
+    rules: [
+      ["Selection", "Use the original one-based page numbers. Keep at least one page."],
+      [
+        "Page quality",
+        "Kept pages retain their source text, images, and vectors in their original order.",
+      ],
+      [
+        "Document features",
+        "Review bookmarks, interactive forms, and signatures before relying on the new PDF.",
+      ],
+    ],
+    faq: [
+      faq(
+        "Can I remove several nonconsecutive pages at once?",
+        "Yes. Click any combination of thumbnails or enter a comma-separated list with ranges, such as 1, 3-5, 8.",
+      ),
+      faq(
+        "Will the kept pages still have selectable text?",
+        "Yes, when the source pages have selectable text. The tool copies their PDF content and preserves their original quality.",
+      ),
+      faq(
+        "Can I remove pages from a locked PDF?",
+        "Use an unencrypted copy. If you know the opening password, use Toolbelt’s PDF password remover first.",
+      ),
+    ],
+  },
   "redact-bank-statement-pdf": {
     name: "Redact a Bank Statement PDF",
     description:
@@ -192,7 +306,7 @@ export const LOCAL_TOOLS = {
     description: "Get a PDF under 12 MB and check whether it is encrypted.",
     seoDescription: `Compress a PDF below 12 MB for USCIS and check for password protection or encryption before uploading evidence.${useLocal}`,
     engine: "compress",
-    options: { kind: "pdf", limit: 12000000 },
+    options: { kind: "pdf", limit: 12000000, uscis: true },
     steps: [
       "Choose your evidence PDF and check for an encryption warning.",
       "Compress to under 12 MB, then open the result and check that all pages are readable.",

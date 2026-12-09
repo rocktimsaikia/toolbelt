@@ -9,12 +9,16 @@ import Compressor from "./compressor";
 import PhotoChecker from "./photo-checker";
 import Redactor from "./redactor";
 
-export default function LocalToolPage({ slug }: { slug: LocalSlug }) {
+export default function LocalToolPage({
+  slug,
+  children,
+}: { slug: LocalSlug; children?: React.ReactNode }) {
   const tool = TOOLS[slug];
   const route = localRoute(slug);
   const pdf =
-    route.engine === "redact" ||
-    (route.engine === "compress" && route.options.kind === "pdf");
+    route.engine !== "check" &&
+    !(route.engine === "compress" && route.options.kind !== "pdf");
+  const editsPdf = route.engine === "unlock" || route.engine === "trim";
   const schema: WithContext<WebApplication> = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -32,7 +36,11 @@ export default function LocalToolPage({ slug }: { slug: LocalSlug }) {
         <header className="mx-auto mb-8 max-w-3xl text-center sm:mb-10 sm:pt-5">
           <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-brand/20 bg-brand/7 px-3 py-1.5 text-left text-xs font-medium text-brand">
             <LockKeyhole className="size-3.5 shrink-0" aria-hidden="true" />
-            <span>100% Local Processing — Files Never Leave Your Device.</span>
+            <span>
+              {editsPdf
+                ? "100% Local Processing — Files & Passwords Never Leave Your Device."
+                : "100% Local Processing — Files Never Leave Your Device."}
+            </span>
           </div>
           <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.055em] sm:text-5xl lg:text-6xl">
             {tool.name}
@@ -49,6 +57,7 @@ export default function LocalToolPage({ slug }: { slug: LocalSlug }) {
       )}
       {route.engine === "compress" && <Compressor options={route.options} />}
       {route.engine === "check" && <PhotoChecker visa={route.visa} />}
+      {children}
       <div
         className={
           pdf
@@ -120,17 +129,19 @@ export default function LocalToolPage({ slug }: { slug: LocalSlug }) {
               ))}
             </tbody>
           </table>
-          <a
-            href={route.source.url}
-            className={
-              pdf
-                ? "mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand underline underline-offset-4 hover:no-underline"
-                : "mt-3 inline-block text-sm underline underline-offset-2"
-            }
-          >
-            {route.source.label}
-            {pdf && <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />}
-          </a>
+          {route.source && (
+            <a
+              href={route.source.url}
+              className={
+                pdf
+                  ? "mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand underline underline-offset-4 hover:no-underline"
+                  : "mt-3 inline-block text-sm underline underline-offset-2"
+              }
+            >
+              {route.source.label}
+              {pdf && <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />}
+            </a>
+          )}
         </section>
       </div>
       <div aria-hidden="true" className="mt-12 min-h-[250px] max-w-3xl" />

@@ -56,10 +56,14 @@ export function useObjectUrl(blob?: Blob) {
   return url;
 }
 
-export function Download({ blob, name }: { blob: Blob; name: string }) {
+export function Download({
+  blob,
+  name,
+  onDownload,
+}: { blob: Blob; name: string; onDownload?: () => void }) {
   const url = useObjectUrl(blob);
   return url ? (
-    <a className={buttonVariants()} href={url} download={name}>
+    <a className={buttonVariants()} href={url} download={name} onClick={onDownload}>
       Download {name.endsWith(".pdf") ? "PDF" : "image"}
     </a>
   ) : (

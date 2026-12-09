@@ -3,6 +3,16 @@ import { canvasBlob, canvasScale, makeCanvas, releaseCanvas } from "./canvas";
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
+export class PdfEncryptionError extends Error {
+  constructor(public readonly kind: "password" | "encrypted") {
+    super(
+      kind === "password"
+        ? "This PDF requires a password. Choose an unprotected copy before continuing."
+        : "This PDF is encrypted. Choose an unencrypted copy before continuing.",
+    );
+  }
+}
+
 export async function openPdf(file: File) {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const root = `/_next/static/local-pdf/${pdfjs.version}/`;
@@ -21,9 +31,7 @@ export async function openPdf(file: File) {
   } catch (error) {
     await task.destroy();
     if (error instanceof pdfjs.PasswordException) {
-      throw new Error(
-        "This PDF requires a password. Choose an unprotected copy before continuing.",
-      );
+      throw new PdfEncryptionError("password");
     }
     throw new Error("This file could not be read as a PDF.");
   }
