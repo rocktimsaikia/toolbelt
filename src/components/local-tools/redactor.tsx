@@ -39,6 +39,7 @@ export default function Redactor({
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
   const [fileInfo, setFileInfo] = useState<Pick<File, "name" | "size">>();
   const [page, setPage] = useState(1);
+  const [scrollMode, setScrollMode] = useState(false);
   const [detect, setDetect] = useState(auto);
   const [filters, setFilters] = useState(detectors);
   const [manual, setManual] = useState<Pages>(new Map());
@@ -112,6 +113,7 @@ export default function Redactor({
     setError(undefined);
     setOutput(undefined);
     setPage(1);
+    setScrollMode(false);
     setManual(new Map());
     setSuggestions(new Map());
     setDismissed(new Set());
@@ -284,21 +286,7 @@ export default function Redactor({
                   : `${count} ${count === 1 ? "box" : "boxes"} across all pages`}
             </output>
           </div>
-          <p className="px-4 pb-3 text-sm text-muted-foreground sm:px-7">
-            Draw a box to cover details, drag to move it, or drag its corner to resize it.
-          </p>
-          <div className="px-4 pb-5 sm:px-7">
-            <RedactionPage
-              key={page}
-              pdf={pdf}
-              page={page}
-              boxes={pages.get(page) ?? []}
-              disabled={exporting}
-              onChange={(box) => updateBox(box.id, box)}
-              onDelete={(id) => updateBox(id)}
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-muted/45 px-4 py-5 sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border bg-muted/45 px-4 py-3 sm:px-7">
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               Review every page. The export burns black pixels into a flattened copy.
             </p>
@@ -318,6 +306,23 @@ export default function Redactor({
                 />
               )}
             </div>
+          </div>
+          <p className="px-4 pt-4 pb-3 text-sm text-muted-foreground sm:px-7">
+            Draw or adjust boxes in the preview. Turn on Scroll preview to pan on a
+            touchscreen.
+          </p>
+          <div className="px-4 pb-5 sm:px-7">
+            <RedactionPage
+              key={page}
+              pdf={pdf}
+              page={page}
+              boxes={pages.get(page) ?? []}
+              disabled={exporting}
+              scrollMode={scrollMode}
+              onScrollModeChange={setScrollMode}
+              onChange={(box) => updateBox(box.id, box)}
+              onDelete={(id) => updateBox(id)}
+            />
           </div>
         </div>
       )}
