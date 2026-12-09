@@ -9,6 +9,7 @@ import {
   compressImage,
   compressPdf,
 } from "@/lib/local-tools/compress";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import { useState } from "react";
 import {
   Download,
@@ -19,6 +20,13 @@ import {
   panel,
   useObjectUrl,
 } from "./file-controls";
+import {
+  PdfPicker,
+  pdfAction,
+  pdfColumns,
+  pdfSidebar,
+  pdfWorkbench,
+} from "./pdf-workbench";
 
 function VisaCrop({
   file,
@@ -103,6 +111,12 @@ export default function Compressor({ options }: { options: CompressorOptions }) 
     setError(undefined);
   }
 
+  function chooseFile(next: File) {
+    setFile(next);
+    setCrop({ x: 0.5, y: 0.5 });
+    reset();
+  }
+
   async function processFile() {
     if (!file || !valid || working) return;
     reset();
@@ -127,44 +141,109 @@ export default function Compressor({ options }: { options: CompressorOptions }) 
     }
   }
 
+  if (pdf) {
+    return (
+      <section aria-label="File compressor" className={pdfWorkbench}>
+        <div className={pdfColumns}>
+          <div className="min-w-0 space-y-4 p-4 sm:p-7">
+            <PdfPicker
+              file={file}
+              compact={Boolean(file)}
+              disabled={working}
+              onFile={chooseFile}
+            />
+            <div aria-live="polite" className="space-y-4">
+              {file && (
+                <dl className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    ["Before", formatBytes(file.size)],
+                    ["After", result ? formatBytes(result.blob.size) : "—"],
+                    [
+                      "Size reduction",
+                      result && file.size
+                        ? `${((1 - result.blob.size / file.size) * 100).toFixed(1)}%`
+                        : "—",
+                    ],
+                  ].map(([label, value]) => (
+                    <div key={label} className="min-w-0 rounded-lg bg-muted/65 p-3">
+                      <dt className="text-xs font-medium text-muted-foreground">
+                        {label}
+                      </dt>
+                      <dd className="mt-1 break-words font-mono text-sm font-medium tabular-nums">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {result && (
+                <p className="flex items-center gap-2 text-sm font-medium text-success">
+                  <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
+                  Pass · Meets the {targetLabel} size limit
+                </p>
+              )}
+              {error && <p className={errorStyle}>Fail · {error}</p>}
+            </div>
+          </div>
+          <div className={pdfSidebar}>
+            {custom ? (
+              <label className="block text-sm font-semibold">
+                Target size in KB
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={target}
+                  disabled={working}
+                  className={`mt-2 block w-full font-mono tabular-nums ${inputStyle}`}
+                  onChange={(event) => {
+                    setTarget(event.target.value);
+                    reset();
+                  }}
+                />
+              </label>
+            ) : (
+              <div>
+                <p className="text-sm font-semibold">Target size</p>
+                <p className="mt-1 font-mono text-3xl font-medium leading-none tracking-tight tabular-nums">
+                  &lt; {targetLabel}
+                </p>
+              </div>
+            )}
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Compression may flatten PDF pages into images. Check readability, form
+              fields, and signatures before submission.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                className={`${pdfAction} w-full`}
+                disabled={!file || !valid || working}
+                onClick={processFile}
+              >
+                {working ? "Compressing…" : "Compress PDF"}
+                {!working && <ArrowRight aria-hidden="true" />}
+              </Button>
+              {result && <Download blob={result.blob} name={downloadName} />}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section aria-label="File compressor" className={`${panel} space-y-5`}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <FilePicker
-          accept={
-            pdf
-              ? ".pdf,application/pdf"
-              : ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-          }
-          label={pdf ? "Choose a PDF" : "Choose a JPG, PNG, or WebP"}
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+          label="Choose a JPG, PNG, or WebP"
           disabled={working}
-          onFile={(next) => {
-            setFile(next);
-            setCrop({ x: 0.5, y: 0.5 });
-            reset();
-          }}
+          onFile={chooseFile}
         />
-        {custom ? (
-          <label className="block text-sm font-medium">
-            Target size in KB
-            <input
-              type="number"
-              min="1"
-              step="1"
-              className={`mt-2 block w-32 ${inputStyle}`}
-              value={target}
-              disabled={working}
-              onChange={(event) => {
-                setTarget(event.target.value);
-                reset();
-              }}
-            />
-          </label>
-        ) : (
-          <p className="rounded-md bg-muted px-3 py-2 text-sm font-medium">
-            Target {visa ? "≤" : "<"} {targetLabel}
-          </p>
-        )}
+        <p className="rounded-md bg-muted px-3 py-2 text-sm font-medium">
+          Target {visa ? "≤" : "<"} {targetLabel}
+        </p>
       </div>
       {visa && (
         <p className="text-sm text-muted-foreground">
@@ -182,15 +261,9 @@ export default function Compressor({ options }: { options: CompressorOptions }) 
           }}
         />
       )}
-      {pdf && (
-        <p className="text-sm text-muted-foreground">
-          If compression needs to rebuild a PDF, it flattens pages into images. Check
-          readability, form fields, and signatures before submission.
-        </p>
-      )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" disabled={!file || !valid || working} onClick={processFile}>
-          {working ? "Compressing…" : pdf ? "Compress PDF" : "Compress image"}
+          {working ? "Compressing…" : "Compress image"}
         </Button>
         {result && <Download blob={result.blob} name={downloadName} />}
       </div>

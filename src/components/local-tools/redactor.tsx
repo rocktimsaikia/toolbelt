@@ -4,9 +4,17 @@ import { Button } from "@/components/ui/button";
 import type { Detector } from "@/constants/local-tools";
 import { openPdf, rebuildPdf } from "@/lib/local-tools/pdf";
 import { detectBoxes } from "@/lib/local-tools/pii";
+import { ChevronDown, ScanLine } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useState } from "react";
-import { Download, FilePicker, errorStyle, inputStyle, panel } from "./file-controls";
+import { Download, errorStyle, inputStyle } from "./file-controls";
+import {
+  PdfPicker,
+  pdfAction,
+  pdfColumns,
+  pdfSidebar,
+  pdfWorkbench,
+} from "./pdf-workbench";
 import RedactionPage, { type Box } from "./redaction-page";
 
 type Pages = Map<number, Box[]>;
@@ -29,7 +37,7 @@ export default function Redactor({
   auto,
 }: { detectors: Detector[]; auto: boolean }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
-  const [name, setName] = useState("document");
+  const [fileInfo, setFileInfo] = useState<Pick<File, "name" | "size">>();
   const [page, setPage] = useState(1);
   const [detect, setDetect] = useState(auto);
   const [filters, setFilters] = useState(detectors);
@@ -108,7 +116,7 @@ export default function Redactor({
     setSuggestions(new Map());
     setDismissed(new Set());
     setScanError(false);
-    setName(file.name.replace(/\.pdf$/i, ""));
+    setFileInfo({ name: file.name, size: file.size });
     try {
       const document = await openPdf(file);
       setPdf(document);
@@ -148,70 +156,93 @@ export default function Redactor({
   }
 
   return (
-    <section aria-label="PDF redaction editor" className={`${panel} space-y-5`}>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <FilePicker
-          accept=".pdf,application/pdf"
-          label="Choose a PDF"
-          disabled={loading || exporting}
-          onFile={choose}
-        />
-        <label className="flex items-center gap-2 py-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={detect}
-            disabled={exporting}
-            onChange={(event) => {
-              setDetect(event.target.checked);
-              setOutput(undefined);
-              setScanError(false);
-            }}
+    <section aria-label="PDF redaction editor" className={pdfWorkbench}>
+      <div className={pdfColumns}>
+        <div className="min-w-0 space-y-4 p-4 sm:p-7">
+          <PdfPicker
+            file={fileInfo}
+            compact={Boolean(pdf || fileInfo)}
+            disabled={loading || exporting}
+            onFile={choose}
           />
-          Auto-Detect PII
-        </label>
-      </div>
-      {detect && (
-        <details className="rounded-md border border-border px-3 py-2 text-sm">
-          <summary className="cursor-pointer">
-            Detection fields · {filters.join(", ") || "None selected"}
-          </summary>
-          <fieldset disabled={exporting} className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
-            <legend className="sr-only">Fields to detect</legend>
-            {detectorsAvailable.map((detector) => (
-              <label key={detector} className="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={filters.includes(detector)}
-                  onChange={(event) => {
-                    setFilters(
-                      event.target.checked
-                        ? [...filters, detector]
-                        : filters.filter((item) => item !== detector),
-                    );
-                    setOutput(undefined);
-                    setScanError(false);
-                  }}
+          {error && (
+            <p className={errorStyle} role="alert">
+              {error}
+            </p>
+          )}
+          {loading && (
+            <output className="text-sm text-muted-foreground">Opening PDF…</output>
+          )}
+        </div>
+        <div className={pdfSidebar}>
+          <label className="flex cursor-pointer items-center justify-between gap-4 text-sm font-semibold">
+            <span className="flex items-center gap-2">
+              <ScanLine className="size-4 text-brand" aria-hidden="true" />
+              Auto-Detect PII
+            </span>
+            <input
+              type="checkbox"
+              className="size-4 shrink-0 cursor-pointer"
+              checked={detect}
+              disabled={exporting}
+              onChange={(event) => {
+                setDetect(event.target.checked);
+                setOutput(undefined);
+                setScanError(false);
+              }}
+            />
+          </label>
+          {detect && (
+            <details className="group rounded-lg border border-border bg-background px-3 py-2.5 text-sm">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium [&::-webkit-details-marker]:hidden">
+                <span>
+                  Detection fields
+                  <span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">
+                    {filters.join(", ") || "None selected"}
+                  </span>
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-muted-foreground group-open:rotate-180"
                 />
-                {detector}
-              </label>
-            ))}
-          </fieldset>
-        </details>
-      )}
-      <p className="text-sm text-muted-foreground">
-        Draw boxes over sensitive details. Drag a box to move it, drag its corner to
-        resize it, or use Edit box. Look for anything auto-detection misses, especially on
-        scans.
-      </p>
-      {error && (
-        <p className={errorStyle} role="alert">
-          {error}
-        </p>
-      )}
-      {loading && <output className="text-sm">Opening PDF…</output>}
+              </summary>
+              <fieldset
+                disabled={exporting}
+                className="mt-3 grid grid-cols-2 gap-x-2 gap-y-2 border-t border-border pt-3"
+              >
+                <legend className="sr-only">Fields to detect</legend>
+                {detectorsAvailable.map((detector) => (
+                  <label key={detector} className="flex items-start gap-1.5">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={filters.includes(detector)}
+                      onChange={(event) => {
+                        setFilters(
+                          event.target.checked
+                            ? [...filters, detector]
+                            : filters.filter((item) => item !== detector),
+                        );
+                        setOutput(undefined);
+                        setScanError(false);
+                      }}
+                    />
+                    {detector}
+                  </label>
+                ))}
+              </fieldset>
+            </details>
+          )}
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {detect
+              ? "Review suggested boxes and cover anything detection misses, especially on scanned pages."
+              : "Draw boxes over sensitive details or use Add box after opening your PDF."}
+          </p>
+        </div>
+      </div>
       {pdf && (
-        <>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="border-t border-border">
+          <div className="flex flex-wrap items-center gap-2 px-4 py-4 sm:px-7">
             <Button
               type="button"
               variant="outline"
@@ -221,9 +252,9 @@ export default function Redactor({
               Previous
             </Button>
             <label className="flex items-center gap-2 text-sm">
-              Page
+              <span className="sr-only">Page</span>
               <select
-                className={inputStyle}
+                className={`font-mono tabular-nums ${inputStyle}`}
                 value={page}
                 disabled={exporting}
                 onChange={(event) => setPage(Number(event.target.value))}
@@ -231,7 +262,7 @@ export default function Redactor({
                 {Array.from({ length: pdf.numPages }, (_, index) => index + 1).map(
                   (number) => (
                     <option key={number} value={number}>
-                      {number} of {pdf.numPages}
+                      Page {number} of {pdf.numPages}
                     </option>
                   ),
                 )}
@@ -245,7 +276,7 @@ export default function Redactor({
             >
               Next
             </Button>
-            <output className="text-sm text-muted-foreground">
+            <output className="w-full text-sm text-muted-foreground sm:ml-auto sm:w-auto">
               {scanning
                 ? "Scanning PDF text…"
                 : scanError
@@ -253,30 +284,42 @@ export default function Redactor({
                   : `${count} ${count === 1 ? "box" : "boxes"} across all pages`}
             </output>
           </div>
-          <RedactionPage
-            key={page}
-            pdf={pdf}
-            page={page}
-            boxes={pages.get(page) ?? []}
-            disabled={exporting}
-            onChange={(box) => updateBox(box.id, box)}
-            onDelete={(id) => updateBox(id)}
-          />
-          <p className="text-sm text-muted-foreground">
-            Export creates a flattened copy with black pixels burned into the pages.
-            Review each page first.
+          <p className="px-4 pb-3 text-sm text-muted-foreground sm:px-7">
+            Draw a box to cover details, drag to move it, or drag its corner to resize it.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              type="button"
-              onClick={exportFile}
-              disabled={!count || scanning || exporting}
-            >
-              {exporting ? "Creating redacted PDF…" : "Create redacted PDF"}
-            </Button>
-            {output && <Download blob={output} name={`${name}-redacted.pdf`} />}
+          <div className="px-4 pb-5 sm:px-7">
+            <RedactionPage
+              key={page}
+              pdf={pdf}
+              page={page}
+              boxes={pages.get(page) ?? []}
+              disabled={exporting}
+              onChange={(box) => updateBox(box.id, box)}
+              onDelete={(id) => updateBox(id)}
+            />
           </div>
-        </>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-muted/45 px-4 py-5 sm:px-7">
+            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Review every page. The export burns black pixels into a flattened copy.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                className={pdfAction}
+                onClick={exportFile}
+                disabled={!count || scanning || exporting}
+              >
+                {exporting ? "Creating redacted PDF…" : "Create redacted PDF"}
+              </Button>
+              {output && (
+                <Download
+                  blob={output}
+                  name={`${fileInfo?.name.replace(/\.pdf$/i, "") || "document"}-redacted.pdf`}
+                />
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

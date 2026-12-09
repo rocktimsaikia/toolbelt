@@ -151,10 +151,10 @@ export default function RedactionPage({
       )}
       {!ready && !error && <output className="text-sm">Rendering page {page}…</output>}
       <div
-        className={`overflow-auto rounded-md bg-muted p-2 sm:p-3 ${ready ? "" : "hidden"}`}
+        className={`overflow-auto rounded-xl border border-border bg-muted p-2 sm:p-4 ${ready ? "" : "hidden"}`}
       >
         <div
-          className="relative mx-auto w-fit touch-none select-none"
+          className="relative mx-auto w-fit max-w-full touch-none select-none shadow-sm"
           onPointerDown={start}
           onPointerMove={move}
           onPointerUp={finish}
@@ -171,7 +171,7 @@ export default function RedactionPage({
           {shown.map(({ id, x, y, width, height, suggested }) => (
             <div
               key={id}
-              className={`absolute bg-black ${id === selected || id === "draft" ? "outline outline-2 outline-sky-400" : ""}`}
+              className={`absolute bg-black ${id === selected || id === "draft" ? "outline outline-2 outline-brand" : ""}`}
               style={{
                 left: percent(x),
                 top: percent(y),
@@ -188,7 +188,7 @@ export default function RedactionPage({
                   aria-label={
                     suggested ? "Select suggested redaction" : "Select redaction"
                   }
-                  className="absolute inset-0 h-full w-full cursor-move focus-visible:outline-2 focus-visible:outline-sky-400"
+                  className="absolute inset-0 h-full w-full cursor-move focus-visible:outline-2 focus-visible:outline-brand"
                 />
               )}
               {id === selected && !disabled && (
@@ -198,7 +198,7 @@ export default function RedactionPage({
                   data-resize="true"
                   className="absolute -bottom-2 -right-2 z-10 grid size-5 cursor-nwse-resize place-items-center"
                 >
-                  <span className="pointer-events-none size-2.5 rounded-sm bg-sky-400" />
+                  <span className="pointer-events-none size-2.5 rounded-sm bg-brand" />
                 </span>
               )}
             </div>
