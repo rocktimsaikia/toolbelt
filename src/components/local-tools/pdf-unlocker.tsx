@@ -5,14 +5,14 @@ import { type UnlockResult, unlockPdf } from "@/lib/local-tools/edit-pdf";
 import { CircleCheck, Eye, EyeOff } from "lucide-react";
 import { useRef, useState } from "react";
 import { Download, errorStyle, inputStyle } from "./file-controls";
-import PdfResultLinks from "./pdf-result-links";
 import {
-  PdfPicker,
-  pdfAction,
-  pdfColumns,
-  pdfSidebar,
-  pdfWorkbench,
-} from "./pdf-workbench";
+  FileDrop,
+  fileAction,
+  fileColumns,
+  fileSidebar,
+  fileWorkbench,
+} from "./file-workbench";
+import PdfResultLinks from "./pdf-result-links";
 
 const errors = {
   wrong: "Wrong password. Check capitalization and try again.",
@@ -64,10 +64,10 @@ export default function PdfUnlocker() {
       : undefined;
 
   return (
-    <section aria-label="PDF password remover" className={pdfWorkbench}>
-      <div className={pdfColumns}>
+    <section aria-label="PDF password remover" className={fileWorkbench}>
+      <div className={fileColumns}>
         <div className="min-w-0 space-y-4 p-4 sm:p-7">
-          <PdfPicker
+          <FileDrop
             file={file}
             compact={Boolean(file)}
             disabled={working}
@@ -107,7 +107,7 @@ export default function PdfUnlocker() {
             )}
           </div>
         </div>
-        <div className={pdfSidebar}>
+        <div className={fileSidebar}>
           {showPassword && (
             <div className="space-y-3">
               <label className="block text-sm font-semibold" htmlFor="pdf-password">
@@ -152,7 +152,7 @@ export default function PdfUnlocker() {
               <Button
                 type="button"
                 disabled={!hasPassword || working}
-                className={pdfAction}
+                className={fileAction}
                 onClick={submitPassword}
               >
                 Unlock PDF

@@ -8,15 +8,15 @@ import Link from "next/link";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useState } from "react";
 import { Download, errorStyle, inputStyle } from "./file-controls";
+import {
+  FileDrop,
+  fileAction,
+  fileColumns,
+  fileSidebar,
+  fileWorkbench,
+} from "./file-workbench";
 import PdfResultLinks from "./pdf-result-links";
 import PdfThumbnail from "./pdf-thumbnail";
-import {
-  PdfPicker,
-  pdfAction,
-  pdfColumns,
-  pdfSidebar,
-  pdfWorkbench,
-} from "./pdf-workbench";
 
 const selectionButton = "h-auto min-h-9 min-w-0 whitespace-normal text-center";
 
@@ -117,10 +117,10 @@ export default function PdfPageRemover() {
   }
 
   return (
-    <section aria-label="PDF page remover" className={pdfWorkbench}>
-      <div className={pdfColumns}>
+    <section aria-label="PDF page remover" className={fileWorkbench}>
+      <div className={fileColumns}>
         <div className="min-w-0 space-y-4 p-4 sm:p-7">
-          <PdfPicker
+          <FileDrop
             file={file}
             compact={Boolean(file)}
             disabled={saving}
@@ -143,7 +143,7 @@ export default function PdfPageRemover() {
             </p>
           )}
         </div>
-        <div className={pdfSidebar}>
+        <div className={fileSidebar}>
           <label htmlFor="remove-page-range" className="block text-sm font-semibold">
             Page range to remove
           </label>
@@ -229,7 +229,7 @@ export default function PdfPageRemover() {
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
-                  className={pdfAction}
+                  className={fileAction}
                   disabled={!exportable}
                   onClick={exportPdf}
                 >
