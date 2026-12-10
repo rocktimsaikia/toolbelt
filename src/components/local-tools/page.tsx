@@ -31,7 +31,11 @@ export default function LocalToolPage({
   };
 
   return (
-    <ToolLayout slug={slug} className={pdf ? "max-w-6xl px-0 sm:px-4" : undefined}>
+    <ToolLayout
+      slug={slug}
+      variant="standard"
+      className={pdf ? "max-w-6xl px-0 sm:px-4" : undefined}
+    >
       {pdf ? (
         <header className="mx-auto mb-8 max-w-3xl text-center sm:mb-10 sm:pt-5">
           <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-brand/20 bg-brand/7 px-3 py-1.5 text-left text-xs font-medium text-brand">
@@ -50,7 +54,10 @@ export default function LocalToolPage({
           </p>
         </header>
       ) : (
-        <ToolsHeader tool={tool} />
+        <ToolsHeader
+          tool={tool}
+          trust="100% Local Processing — Files Never Leave Your Device."
+        />
       )}
       {route.engine === "redact" && (
         <Redactor detectors={route.detectors} auto={route.auto} />

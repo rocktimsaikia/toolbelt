@@ -3,6 +3,13 @@ import Clipboard from "@/components/clipboard";
 import LazyCodeEditor from "@/components/lazy-code-editor";
 import PanelHeader from "@/components/panel-header";
 import ToolError from "@/components/tool-error";
+import {
+  editorInput,
+  editorOutput,
+  editorPair,
+  editorSecondPane,
+  workbench,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import { TOOLS } from "@/constants/tools";
 import { useEffect, useState } from "react";
@@ -93,29 +100,39 @@ export default function JsonToTypes() {
   return (
     <div>
       <ToolsHeader tool={TOOLS["json-to-ts"]} />
-      <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0 lg:gap-x-6 justify-center">
-        {/* Fixed width: the editor fills its column, which would otherwise shrink to fit */}
-        <div className="flex w-full flex-col lg:w-[529px] lg:items-start">
-          <PanelHeader id="js-input" label="Input" format="JS object or JSON" />
-          <LazyCodeEditor
-            value={inputString}
-            onChange={setInputString}
-            language="javascript"
-            placeholder="Paste your JavaScript object here…"
-            labelledBy="js-input"
-            errorId={error ? "js-error" : undefined}
+      <div className={`${workbench} ${editorPair}`}>
+        <div className="min-w-0">
+          <PanelHeader
+            variant="editor"
+            id="js-input"
+            label="Input"
+            format="JS object or JSON"
           />
+          <div className={editorInput}>
+            <LazyCodeEditor
+              fluid
+              value={inputString}
+              onChange={setInputString}
+              language="javascript"
+              placeholder="Paste your JavaScript object here…"
+              labelledBy="js-input"
+              errorId={error ? "js-error" : undefined}
+            />
+          </div>
           {error && (
-            <ToolError id="js-error" message={error.message} detail={error.detail} />
+            <div className="border-t border-border bg-destructive/5 px-4 pt-1 pb-3 sm:px-5">
+              <ToolError id="js-error" message={error.message} detail={error.detail} />
+            </div>
           )}
         </div>
-        <div className="flex flex-col items-start">
-          <PanelHeader id="ts-output" label="Output" format="TypeScript">
+        <div className={editorSecondPane}>
+          <PanelHeader variant="editor" id="ts-output" label="Output" format="TypeScript">
             <Clipboard text={outputString} />
           </PanelHeader>
           <textarea
             aria-labelledby="ts-output"
-            className="border border-border p-3 bg-muted text-foreground cursor-default font-mono text-sm w-full h-[380px] lg:w-[529px] lg:h-[485px]"
+            className={editorOutput}
+            wrap="off"
             value={outputString}
             readOnly
             placeholder="TypeScript type will appear here…"

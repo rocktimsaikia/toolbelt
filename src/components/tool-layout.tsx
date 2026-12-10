@@ -14,18 +14,17 @@ export const toolMetadata = (slug: Slug) =>
     path: `/${slug}`,
   });
 
-// Every tool page shares this column: one width (the two-pane tools) and one left edge,
-// so moving between tools never shifts the title or the input
+// Local file tools render their own instructions and requirements before the FAQs.
 export default function ToolLayout({
   slug,
   children,
   className,
-  variant,
+  variant = "workbench",
 }: Readonly<{
   slug: Slug;
   children: React.ReactNode;
   className?: string;
-  variant?: "workbench";
+  variant?: "workbench" | "standard";
 }>) {
   return (
     <div
