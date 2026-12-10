@@ -39,6 +39,7 @@ export default function ToolDirectory({ tools }: Props) {
   );
   const groups = CATEGORIES.map((category) => ({
     category,
+    id: category.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     tools: matches.filter((tool) => tool.category === category),
   })).filter((group) => group.tools.length > 0);
   // Groups render in CATEGORIES order, so this is the first visible row
@@ -46,7 +47,7 @@ export default function ToolDirectory({ tools }: Props) {
 
   return (
     <div className="mb-12">
-      <div className="mb-10 flex max-w-xl items-center gap-3 rounded-lg border border-border bg-card px-4 py-2.5 transition-colors focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/25">
+      <div className="mb-5 flex max-w-xl items-center gap-3 rounded-lg border border-border bg-card px-4 py-2.5 transition-colors focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/25">
         <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
         <label htmlFor="tool-filter" className="sr-only">
           Search tools
@@ -94,16 +95,38 @@ export default function ToolDirectory({ tools }: Props) {
         )}
       </div>
 
+      {!needle && groups.length > 0 && (
+        <nav aria-label="Tool categories" className="mb-10 flex flex-wrap gap-2">
+          {groups.map(({ category, id }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-brand/45 hover:text-brand"
+            >
+              {category}
+            </a>
+          ))}
+        </nav>
+      )}
+
       {groups.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No tool matches &ldquo;{query.trim()}&rdquo;.
         </p>
       ) : (
         <div className="flex flex-col gap-10">
-          {groups.map(({ category, tools }) => (
-            <section key={category}>
+          {groups.map(({ category, id, tools }) => (
+            <section
+              key={category}
+              id={id}
+              aria-labelledby={`${id}-heading`}
+              className="scroll-mt-24"
+            >
               <div className="mb-3 flex items-baseline gap-2">
-                <h2 className="text-sm font-semibold tracking-tight text-foreground">
+                <h2
+                  id={`${id}-heading`}
+                  className="text-lg font-semibold tracking-tight text-foreground"
+                >
                   {category}
                 </h2>
                 <span className="font-mono text-xs tabular-nums text-muted-foreground">

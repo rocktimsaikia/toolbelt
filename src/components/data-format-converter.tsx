@@ -3,6 +3,13 @@ import Clipboard from "@/components/clipboard";
 import LazyCodeEditor from "@/components/lazy-code-editor";
 import PanelHeader from "@/components/panel-header";
 import ToolError from "@/components/tool-error";
+import {
+  editorInput,
+  editorOutput,
+  editorPair,
+  editorSecondPane,
+  workbench,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import type { Format } from "@/constants/conversions";
 import type { Tool } from "@/constants/tools";
@@ -147,10 +154,14 @@ export default function DataFormatConverter({ tool, from, to, sample, swapHref }
   return (
     <div className="flex flex-col">
       <ToolsHeader tool={tool} />
-      <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0 lg:gap-x-6 justify-center">
-        {/* Fixed width: the editor fills its column, which would otherwise shrink to fit */}
-        <div className="flex w-full flex-col lg:w-[529px] lg:items-start">
-          <PanelHeader id="converter-input" label="Input" format={label(from)}>
+      <div className={`${workbench} ${editorPair}`}>
+        <div className="min-w-0">
+          <PanelHeader
+            variant="editor"
+            id="converter-input"
+            label="Input"
+            format={label(from)}
+          >
             <Link
               href={swapHref}
               onClick={() => {
@@ -163,29 +174,40 @@ export default function DataFormatConverter({ tool, from, to, sample, swapHref }
               {label(to)} to {label(from)}
             </Link>
           </PanelHeader>
-          <LazyCodeEditor
-            value={input}
-            onChange={setInput}
-            language={from === "json" ? "javascript" : "json"}
-            placeholder={`Paste your ${label(from)} here...`}
-            labelledBy="converter-input"
-            errorId={error ? "converter-error" : undefined}
-          />
-          {error && (
-            <ToolError
-              id="converter-error"
-              message={error.message}
-              detail={error.detail}
+          <div className={editorInput}>
+            <LazyCodeEditor
+              fluid
+              value={input}
+              onChange={setInput}
+              language={from === "json" ? "javascript" : "json"}
+              placeholder={`Paste your ${label(from)} here...`}
+              labelledBy="converter-input"
+              errorId={error ? "converter-error" : undefined}
             />
+          </div>
+          {error && (
+            <div className="border-t border-border bg-destructive/5 px-4 pt-1 pb-3 sm:px-5">
+              <ToolError
+                id="converter-error"
+                message={error.message}
+                detail={error.detail}
+              />
+            </div>
           )}
         </div>
-        <div className="flex flex-col items-start">
-          <PanelHeader id="converter-output" label="Output" format={label(to)}>
+        <div className={editorSecondPane}>
+          <PanelHeader
+            variant="editor"
+            id="converter-output"
+            label="Output"
+            format={label(to)}
+          >
             <Clipboard text={output} />
           </PanelHeader>
           <textarea
             aria-labelledby="converter-output"
-            className="border border-border p-3 bg-muted text-foreground cursor-default font-mono text-sm w-full h-[380px] lg:w-[529px] lg:h-[485px]"
+            className={editorOutput}
+            wrap="off"
             value={output}
             readOnly
             placeholder="Converted data will appear here…"

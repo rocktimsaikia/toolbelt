@@ -1,14 +1,18 @@
 import { GUIDES } from "@/constants/guides";
 import { type Slug, TOOLS } from "@/constants/tools";
+import { cn } from "@/lib/utils";
 
-export default function ToolGuide({ slug }: { slug: Slug }) {
+export default function ToolGuide({
+  slug,
+  className,
+}: { slug: Slug; className?: string }) {
   const guide = GUIDES[slug];
   if (!guide) return null;
 
   return (
     // 33rem is about 74 characters of 14px Geist per line (ch-based widths run long in
     // this font), left-aligned with the tool above
-    <section className="mt-16 max-w-[33rem] text-sm leading-relaxed">
+    <section className={cn("mt-16 max-w-[33rem] text-sm leading-relaxed", className)}>
       <h2 className="mb-3 text-xl font-semibold text-foreground">
         {TOOLS[slug].name} guide
       </h2>

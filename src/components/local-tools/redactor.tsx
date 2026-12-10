@@ -9,12 +9,12 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useState } from "react";
 import { Download, errorStyle, inputStyle } from "./file-controls";
 import {
-  PdfPicker,
-  pdfAction,
-  pdfColumns,
-  pdfSidebar,
-  pdfWorkbench,
-} from "./pdf-workbench";
+  FileDrop,
+  fileAction,
+  fileColumns,
+  fileSidebar,
+  fileWorkbench,
+} from "./file-workbench";
 import RedactionPage, { type Box } from "./redaction-page";
 
 type Pages = Map<number, Box[]>;
@@ -158,10 +158,10 @@ export default function Redactor({
   }
 
   return (
-    <section aria-label="PDF redaction editor" className={pdfWorkbench}>
-      <div className={pdfColumns}>
+    <section aria-label="PDF redaction editor" className={fileWorkbench}>
+      <div className={fileColumns}>
         <div className="min-w-0 space-y-4 p-4 sm:p-7">
-          <PdfPicker
+          <FileDrop
             file={fileInfo}
             compact={Boolean(pdf || fileInfo)}
             disabled={loading || exporting}
@@ -176,7 +176,7 @@ export default function Redactor({
             <output className="text-sm text-muted-foreground">Opening PDF…</output>
           )}
         </div>
-        <div className={pdfSidebar}>
+        <div className={fileSidebar}>
           <label className="flex cursor-pointer items-center justify-between gap-4 text-sm font-semibold">
             <span className="flex items-center gap-2">
               <ScanLine className="size-4 text-brand" aria-hidden="true" />
@@ -293,7 +293,7 @@ export default function Redactor({
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
-                className={pdfAction}
+                className={fileAction}
                 onClick={exportFile}
                 disabled={!count || scanning || exporting}
               >

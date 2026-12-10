@@ -2,6 +2,12 @@
 import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
 import ToolError, { errorProps } from "@/components/tool-error";
+import {
+  analysisColumns,
+  analysisResult,
+  workbench,
+  workbenchBody,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import { TOOLS } from "@/constants/tools";
 import { type Decoded, type ParsedUrl, type QueryParam, parseUrl } from "@/lib/parse-url";
@@ -198,115 +204,130 @@ export default function UrlParser() {
   }
 
   return (
-    <div className="w-full max-w-4xl">
+    <div className="min-w-0">
       <ToolsHeader tool={TOOLS["url-parser"]} />
-      <div className="flex flex-col">
-        <PanelHeader htmlFor="url-input" label="URL">
-          <button
-            type="button"
-            onClick={() => setInput(EXAMPLE_URL)}
-            className="inline-flex h-11 cursor-pointer items-center rounded px-3 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:h-9"
-          >
-            Load example
-          </button>
-        </PanelHeader>
-        <textarea
-          id="url-input"
-          {...errorProps("url-parse-error", !!error)}
-          className="h-28 w-full resize-y rounded border border-border p-3 font-mono text-sm dark:bg-input/30"
-          value={input}
-          spellCheck={false}
-          placeholder="Paste a URL here…"
-          onChange={(e) => setInput(e.target.value)}
-        />
-        {error && <ToolError id="url-parse-error" message={error} />}
-      </div>
+      <div className={`${workbench} ${analysisColumns}`}>
+        <div className={workbenchBody}>
+          <PanelHeader htmlFor="url-input" label="URL">
+            <button
+              type="button"
+              onClick={() => setInput(EXAMPLE_URL)}
+              className="inline-flex h-11 cursor-pointer items-center rounded px-3 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:h-9"
+            >
+              Load example
+            </button>
+          </PanelHeader>
+          <textarea
+            id="url-input"
+            {...errorProps("url-parse-error", !!error)}
+            className="h-28 w-full resize-y rounded border border-border p-3 font-mono text-sm dark:bg-input/30"
+            value={input}
+            spellCheck={false}
+            placeholder="Paste a URL here…"
+            onChange={(e) => setInput(e.target.value)}
+          />
+          {error && <ToolError id="url-parse-error" message={error} />}
+        </div>
 
-      {parsed && (
-        <div className="mt-10 flex flex-col gap-8">
-          {parsed.secrets.length > 0 && (
-            <div role="note" className="rounded border border-destructive p-3 text-sm">
-              <p className="font-semibold text-destructive">
-                This URL contains a secret: {parsed.secrets.join(", ")}
-              </p>
-              <p className="mt-1 text-foreground">
-                Anyone with the link can use it. Remove it before you share the URL or
-                paste it into a chat, ticket, or log.
-              </p>
-            </div>
-          )}
-
-          {parsed.params.length > 0 && (
-            <section className="flex w-full flex-col gap-2">
-              <h2 className="text-lg font-semibold">
-                Without tracking
-                <span className="ml-2 text-sm font-normal text-muted-foreground">
-                  {parsed.trackingCount === 0
-                    ? "no known tracking parameters"
-                    : `${parsed.trackingCount} removed`}
-                </span>
-              </h2>
-              {parsed.trackingCount > 0 && (
-                <div className="flex items-start gap-2 rounded border border-border px-3 py-2">
-                  <div className="min-w-0 flex-1 break-all font-mono text-sm">
-                    {parsed.cleanHref}
-                  </div>
-                  <Clipboard text={parsed.cleanHref} label="URL without tracking" />
+        <div className={analysisResult}>
+          {parsed ? (
+            <div className="min-w-0 space-y-6">
+              {parsed.secrets.length > 0 && (
+                <div
+                  role="note"
+                  className="rounded border border-destructive p-3 text-sm"
+                >
+                  <p className="font-semibold text-destructive">
+                    This URL contains a secret: {parsed.secrets.join(", ")}
+                  </p>
+                  <p className="mt-1 text-foreground">
+                    Anyone with the link can use it. Remove it before you share the URL or
+                    paste it into a chat, ticket, or log.
+                  </p>
                 </div>
               )}
-            </section>
-          )}
 
-          <Section title="Overview" collapsible>
-            <Row name="protocol" value={parsed.protocol} />
-            {parsed.username && <Row name="username" value={parsed.username} />}
-            {parsed.password && <Row name="password" value={parsed.password} />}
-            <Row name="host" value={parsed.hostname} />
-            {parsed.port && (
-              <Row
-                name="port"
-                value={parsed.port}
-                note={parsed.defaultPort ? "default" : undefined}
-              />
-            )}
-            <Row name="path" value={parsed.pathname} />
-            {parsed.hash && (
-              <Row
-                name="fragment"
-                value={parsed.hash}
-                decoded={parsed.hashDecoded}
-                onParse={handleParse}
-              />
-            )}
-          </Section>
+              {parsed.params.length > 0 && (
+                <section className="flex w-full flex-col gap-2">
+                  <h2 className="text-lg font-semibold">
+                    Without tracking
+                    <span className="ml-2 text-sm font-normal text-muted-foreground">
+                      {parsed.trackingCount === 0
+                        ? "no known tracking parameters"
+                        : `${parsed.trackingCount} removed`}
+                    </span>
+                  </h2>
+                  {parsed.trackingCount > 0 && (
+                    <div className="flex items-start gap-2 rounded border border-border px-3 py-2">
+                      <div className="min-w-0 flex-1 break-all font-mono text-sm">
+                        {parsed.cleanHref}
+                      </div>
+                      <Clipboard text={parsed.cleanHref} label="URL without tracking" />
+                    </div>
+                  )}
+                </section>
+              )}
 
-          {parsed.pathSegments.length > 0 && (
-            <Section title="Path segments" count={parsed.pathSegments.length} collapsible>
-              {parsed.pathSegments.map((segment, idx) => (
-                <Row
-                  key={`${segment.value}-${idx}`}
-                  name={String(idx + 1)}
-                  value={segment.value}
-                  decoded={segment.decoded}
-                  onParse={handleParse}
-                />
-              ))}
-            </Section>
-          )}
+              <Section title="Overview" collapsible>
+                <Row name="protocol" value={parsed.protocol} />
+                {parsed.username && <Row name="username" value={parsed.username} />}
+                {parsed.password && <Row name="password" value={parsed.password} />}
+                <Row name="host" value={parsed.hostname} />
+                {parsed.port && (
+                  <Row
+                    name="port"
+                    value={parsed.port}
+                    note={parsed.defaultPort ? "default" : undefined}
+                  />
+                )}
+                <Row name="path" value={parsed.pathname} />
+                {parsed.hash && (
+                  <Row
+                    name="fragment"
+                    value={parsed.hash}
+                    decoded={parsed.hashDecoded}
+                    onParse={handleParse}
+                  />
+                )}
+              </Section>
 
-          {parsed.params.length > 0 && (
-            <Section title="Query parameters" count={parsed.params.length}>
-              <ParamRows params={parsed.params} onParse={handleParse} />
-            </Section>
-          )}
+              {parsed.pathSegments.length > 0 && (
+                <Section
+                  title="Path segments"
+                  count={parsed.pathSegments.length}
+                  collapsible
+                >
+                  {parsed.pathSegments.map((segment, idx) => (
+                    <Row
+                      key={`${segment.value}-${idx}`}
+                      name={String(idx + 1)}
+                      value={segment.value}
+                      decoded={segment.decoded}
+                      onParse={handleParse}
+                    />
+                  ))}
+                </Section>
+              )}
 
-          {parsed.hashParams.length > 0 && (
-            <Section title="Fragment parameters" count={parsed.hashParams.length}>
-              <ParamRows params={parsed.hashParams} onParse={handleParse} />
-            </Section>
+              {parsed.params.length > 0 && (
+                <Section title="Query parameters" count={parsed.params.length}>
+                  <ParamRows params={parsed.params} onParse={handleParse} />
+                </Section>
+              )}
+
+              {parsed.hashParams.length > 0 && (
+                <Section title="Fragment parameters" count={parsed.hashParams.length}>
+                  <ParamRows params={parsed.hashParams} onParse={handleParse} />
+                </Section>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              The URL breakdown appears here.
+            </p>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

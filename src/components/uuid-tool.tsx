@@ -3,6 +3,12 @@ import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
 import SegmentedControl from "@/components/segmented-control";
 import ToolError, { errorProps } from "@/components/tool-error";
+import {
+  workbench,
+  workbenchBody,
+  workbenchColumns,
+  workbenchSidebar,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import type { Tool } from "@/constants/tools";
 import { MAX_COUNT, type UuidVersion, formatUuid, uuidv4, uuidv7 } from "@/lib/uuid.ts";
@@ -72,70 +78,77 @@ export default function UuidTool({ tool, kind }: { tool: Tool; kind: Kind }) {
   );
 
   return (
-    <div className="max-w-2xl">
+    <div className="min-w-0">
       <ToolsHeader tool={tool} />
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
-        <SegmentedControl
-          label="Version"
-          name="uuid-version"
-          value={version}
-          options={[
-            { value: "v4", label: "v4 random" },
-            { value: "v7", label: "v7 time-ordered" },
-          ]}
-          onChange={setVersion}
-        />
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          How many
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={MAX_COUNT}
-            value={count}
-            onChange={(e) => setCount(e.target.value)}
-            {...errorProps("uuid-count-error", !!countError)}
-            className="h-11 w-28 rounded border border-border px-3 font-mono text-sm dark:bg-input/30 lg:h-9"
+      <section
+        className={`${workbench} ${workbenchColumns}`}
+        aria-label="Identifier generator"
+      >
+        <div className={workbenchBody}>
+          <PanelHeader id="uuid-output" label={`${noun}s`} format={version}>
+            <button
+              type="button"
+              onClick={download}
+              disabled={!output}
+              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded border border-border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground lg:h-9"
+            >
+              Download <Download aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            </button>
+            <Clipboard text={output} />
+          </PanelHeader>
+          <textarea
+            aria-labelledby="uuid-output"
+            className="h-64 w-full cursor-default resize-y rounded border border-border bg-muted p-3 font-mono text-sm text-foreground"
+            value={output}
+            readOnly
+            spellCheck={false}
+            placeholder={`Your ${noun}s will appear here.`}
           />
-        </label>
-      </div>
-      {countError && <ToolError id="uuid-count-error" message={countError} />}
-      <div className="mt-3 flex flex-wrap gap-x-6">
-        {checkbox("Uppercase", uppercase, setUppercase)}
-        {checkbox("Hyphens", hyphens, setHyphens)}
-        {checkbox("Braces { }", braces, setBraces)}
-      </div>
-
-      <div className="mt-6">
-        <PanelHeader id="uuid-output" label={`${noun}s`} format={version}>
           <button
             type="button"
-            onClick={download}
-            disabled={!output}
-            className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded border border-border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground lg:h-9"
+            onClick={generate}
+            disabled={!!countError}
+            className="mt-3 inline-flex h-11 cursor-pointer items-center gap-2 rounded bg-brand px-4 text-sm font-medium text-brand-foreground transition-colors hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50 lg:h-9"
           >
-            Download <Download aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            <RotateCw aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            Generate new {noun}s
           </button>
-          <Clipboard text={output} />
-        </PanelHeader>
-        <textarea
-          aria-labelledby="uuid-output"
-          className="h-64 w-full cursor-default resize-y rounded border border-border bg-muted p-3 font-mono text-sm text-foreground"
-          value={output}
-          readOnly
-          spellCheck={false}
-          placeholder={`Your ${noun}s will appear here.`}
-        />
-        <button
-          type="button"
-          onClick={generate}
-          disabled={!!countError}
-          className="mt-3 inline-flex h-11 cursor-pointer items-center gap-2 rounded bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 lg:h-9"
-        >
-          <RotateCw aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-          Generate new {noun}s
-        </button>
-      </div>
+        </div>{" "}
+        <div className={workbenchSidebar}>
+          <h2 className="mb-4 text-sm font-semibold">Generator settings</h2>
+          <div className="space-y-4">
+            <SegmentedControl
+              label="Version"
+              name="uuid-version"
+              value={version}
+              options={[
+                { value: "v4", label: "v4 random" },
+                { value: "v7", label: "v7 time-ordered" },
+              ]}
+              onChange={setVersion}
+            />
+            <label className="flex flex-col gap-1 text-sm font-medium">
+              How many
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_COUNT}
+                value={count}
+                onChange={(e) => setCount(e.target.value)}
+                {...errorProps("uuid-count-error", !!countError)}
+                className="h-11 w-28 rounded border border-border px-3 font-mono text-sm dark:bg-input/30 lg:h-9"
+              />
+            </label>
+          </div>
+          {countError && <ToolError id="uuid-count-error" message={countError} />}
+          <div className="mt-3 flex flex-wrap gap-x-6">
+            {checkbox("Uppercase", uppercase, setUppercase)}
+            {checkbox("Hyphens", hyphens, setHyphens)}
+            {checkbox("Braces { }", braces, setBraces)}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

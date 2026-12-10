@@ -1,146 +1,87 @@
 "use client";
-import ToolsHeader from "@/components/tools-header";
+import ToolWorkbenchHeader, {
+  workbench,
+  workbenchColumns,
+  workbenchSidebar,
+} from "@/components/tool-workbench";
 import { TOOLS } from "@/constants/tools";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-interface WordCountStats {
-  words: number;
-  sentences: number;
-  charactersWithoutSpaces: number;
-  charactersWithSpaces: number;
-  paragraphs: number;
-  readingTime: string;
+function analyzeText(text: string) {
+  const trimmed = text.trim();
+  const words = trimmed ? trimmed.split(/\s+/).length : 0;
+  return {
+    words,
+    sentences: (text.match(/[.!?]+/g) ?? []).length,
+    charactersWithSpaces: text.length,
+    charactersWithoutSpaces: text.replace(/\s/g, "").length,
+    paragraphs: text.split(/\n\n+/).filter((paragraph) => paragraph.trim()).length,
+    readingTime: `${Math.floor(words / 200)}m ${Math.round(((words % 200) / 200) * 60)}s`,
+  };
 }
 
 export default function WordCounter() {
   const [inputText, setInputText] = useState("");
-  const [stats, setStats] = useState<WordCountStats>({
-    words: 0,
-    sentences: 0,
-    charactersWithoutSpaces: 0,
-    charactersWithSpaces: 0,
-    paragraphs: 0,
-    readingTime: "0m 0s",
-  });
-
-  const countWords = (text: string): number => {
-    if (!text.trim()) return 0;
-    // Split by whitespace and filter out empty strings
-    return text
-      .trim()
-      .split(/\s+/)
-      .filter((word) => word.length > 0).length;
-  };
-
-  const countSentences = (text: string): number => {
-    if (!text.trim()) return 0;
-    // Count sentences ending with . ! ?
-    const sentences = text.match(/[.!?]+/g);
-    return sentences ? sentences.length : 0;
-  };
-
-  const countParagraphs = (text: string): number => {
-    if (!text.trim()) return 0;
-    // Split by double newlines and count non-empty paragraphs
-    const paragraphs = text.split(/\n\n+/).filter((para) => para.trim().length > 0);
-    return paragraphs.length;
-  };
-
-  const calculateReadingTime = (wordCount: number): string => {
-    // Average reading speed: 200 words per minute
-    const minutes = Math.floor(wordCount / 200);
-    const seconds = Math.round(((wordCount % 200) / 200) * 60);
-    return `${minutes}m ${seconds}s`;
-  };
-
-  const analyzeText = (text: string): WordCountStats => {
-    const words = countWords(text);
-    const sentences = countSentences(text);
-    const charactersWithSpaces = text.length;
-    const charactersWithoutSpaces = text.replace(/\s/g, "").length;
-    const paragraphs = countParagraphs(text);
-    const readingTime = calculateReadingTime(words);
-
-    return {
-      words,
-      sentences,
-      charactersWithoutSpaces,
-      charactersWithSpaces,
-      paragraphs,
-      readingTime,
-    };
-  };
-
-  useEffect(() => {
-    setStats(analyzeText(inputText));
-  }, [inputText]);
+  const stats = analyzeText(inputText);
+  const secondaryStats = [
+    ["Characters with spaces", stats.charactersWithSpaces],
+    ["Characters without spaces", stats.charactersWithoutSpaces],
+    ["Sentences", stats.sentences],
+    ["Paragraphs", stats.paragraphs],
+  ] as const;
 
   return (
     <div>
-      <ToolsHeader tool={TOOLS["word-counter"]} />
-      <div className="flex flex-col">
-        <div className="flex flex-col items-start w-full">
-          <p className="mb-2 lg:text-lg font-semibold">Text</p>
+      <ToolWorkbenchHeader tool={TOOLS["word-counter"]} />
+      <section aria-label="Word counter" className={`${workbench} ${workbenchColumns}`}>
+        <div className="min-w-0 p-4 sm:p-6">
+          <label htmlFor="word-counter-text" className="mb-3 block text-sm font-semibold">
+            Text
+          </label>
           <textarea
-            className="w-full h-40 lg:h-[200px] border border-border rounded-lg p-3 resize-none dark:bg-input/30 font-mono text-sm transition-colors"
+            id="word-counter-text"
+            className="block h-[min(39svh,18rem)] min-h-44 w-full resize-none overflow-auto rounded-xl border border-border bg-background p-4 text-base leading-relaxed text-foreground lg:h-[min(49svh,26rem)] lg:min-h-88"
             value={inputText}
             spellCheck={false}
-            placeholder="Enter your text here to count words, characters, sentences, and more…"
-            onChange={(e) => setInputText(e.target.value)}
-          ></textarea>
+            placeholder="Paste or type your text…"
+            onChange={(event) => setInputText(event.target.value)}
+          />
         </div>
-
-        <div className="mt-8 w-full">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col items-start p-4 border border-border rounded">
-              <span className="text-muted-foreground text-sm lg:text-base">
-                Characters without spaces
-              </span>
-              <span className="text-2xl lg:text-3xl font-bold text-success">
-                {stats.charactersWithoutSpaces}
-              </span>
+        <div className={workbenchSidebar}>
+          <h2 className="mb-4 text-sm font-semibold">Text stats</h2>
+          <dl>
+            <div className="grid grid-cols-2 gap-3 border-b border-border pb-5">
+              <div className="min-w-0">
+                <dt className="text-xs font-medium text-muted-foreground">Words</dt>
+                <dd className="mt-2 break-words font-mono text-3xl font-semibold leading-none tracking-tighter text-brand tabular-nums sm:text-4xl">
+                  {stats.words.toLocaleString("en")}
+                </dd>
+              </div>
+              <div className="min-w-0 border-l border-border pl-3">
+                <dt className="text-xs font-medium text-muted-foreground">
+                  Reading time
+                </dt>
+                <dd className="mt-2 break-words font-mono text-lg font-semibold tracking-tight tabular-nums">
+                  {stats.readingTime}
+                </dd>
+              </div>
             </div>
-            <div className="flex flex-col items-start p-4 border border-border rounded">
-              <span className="text-muted-foreground text-sm lg:text-base">
-                Characters with spaces
-              </span>
-              <span className="text-2xl lg:text-3xl font-bold text-success">
-                {stats.charactersWithSpaces}
-              </span>
+            <div className="divide-y divide-border">
+              {secondaryStats.map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex items-baseline justify-between gap-3 py-3"
+                >
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="shrink-0 font-mono text-sm font-semibold tabular-nums">
+                    {value.toLocaleString("en")}
+                  </dd>
+                </div>
+              ))}
             </div>
-            <div className="flex flex-col items-start p-4 border border-border rounded">
-              <span className="text-muted-foreground text-sm lg:text-base">Words</span>
-              <span className="text-2xl lg:text-3xl font-bold text-success">
-                {stats.words}
-              </span>
-            </div>
-            <div className="flex flex-col items-start p-4 border border-border rounded">
-              <span className="text-muted-foreground text-sm lg:text-base">
-                Sentences
-              </span>
-              <span className="text-2xl lg:text-3xl font-bold text-success">
-                {stats.sentences}
-              </span>
-            </div>
-            <div className="flex flex-col items-start p-4 border border-border rounded">
-              <span className="text-muted-foreground text-sm lg:text-base">
-                Paragraphs
-              </span>
-              <span className="text-2xl lg:text-3xl font-bold text-success">
-                {stats.paragraphs}
-              </span>
-            </div>
-            <div className="flex flex-col items-start p-4 border border-border rounded">
-              <span className="text-muted-foreground text-sm lg:text-base">
-                Reading Time
-              </span>
-              <span className="text-2xl lg:text-3xl font-bold text-success">
-                {stats.readingTime}
-              </span>
-            </div>
-          </div>
+          </dl>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

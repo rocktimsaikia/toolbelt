@@ -1,28 +1,61 @@
 "use client";
 
 import { buttonVariants } from "@/components/ui/button";
-import { ArrowUpFromLine, FileText } from "lucide-react";
+import { ArrowUpFromLine, FileImage, FileText } from "lucide-react";
 import { useId, useState } from "react";
 import { formatBytes } from "./file-controls";
 
-export const pdfWorkbench =
+export const fileWorkbench =
   "overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:rounded-3xl";
-export const pdfColumns = "grid lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)]";
-export const pdfSidebar =
+export const fileColumns = "grid lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)]";
+export const fileSidebar =
   "min-w-0 space-y-4 border-t border-border bg-muted/45 p-5 sm:p-7 lg:border-t-0 lg:border-l";
-export const pdfAction = "h-11 bg-brand text-brand-foreground hover:bg-brand/90";
+export const fileAction = "h-11 bg-brand text-brand-foreground hover:bg-brand/90";
 
-export function PdfPicker({
+const formats = {
+  pdf: {
+    accept: ".pdf,application/pdf",
+    title: "Drop a PDF here",
+    choose: "Choose PDF",
+    change: "Change PDF",
+    label: "Choose a PDF",
+    icon: FileText,
+  },
+  image: {
+    accept: ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp",
+    title: "Drop an image here",
+    choose: "Choose image",
+    change: "Change image",
+    label: "Choose a JPG, PNG, or WebP",
+    icon: FileImage,
+    hint: "JPG, PNG, or WebP",
+  },
+  photo: {
+    accept: ".jpg,.jpeg,image/jpeg",
+    title: "Drop your original photo here",
+    choose: "Choose photo",
+    change: "Change photo",
+    label: "Choose your original photo",
+    icon: FileImage,
+    hint: "JPG or JPEG",
+  },
+} as const;
+
+export function FileDrop({
   file,
+  kind = "pdf",
   compact,
   disabled,
   onFile,
 }: {
   file?: Pick<File, "name" | "size">;
+  kind?: keyof typeof formats;
   compact?: boolean;
   disabled?: boolean;
   onFile: (file: File) => void;
 }) {
+  const format = formats[kind];
+  const Icon = format.icon;
   const id = useId();
   const [dragging, setDragging] = useState(false);
 
@@ -31,10 +64,10 @@ export function PdfPicker({
       <input
         id={id}
         type="file"
-        accept=".pdf,application/pdf"
+        accept={format.accept}
         disabled={disabled}
         className="peer sr-only"
-        aria-label={file ? "Change PDF" : "Choose a PDF"}
+        aria-label={file ? format.change : format.label}
         onChange={(event) => {
           const next = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
@@ -62,14 +95,17 @@ export function PdfPicker({
           className={`pointer-events-none relative grid shrink-0 place-items-center rounded-xl border border-brand/20 bg-background text-brand ${compact ? "size-10" : "size-14 shadow-sm"}`}
           aria-hidden="true"
         >
-          <FileText className={compact ? "size-5" : "size-7"} strokeWidth={1.6} />
+          <Icon className={compact ? "size-5" : "size-7"} strokeWidth={1.6} />
         </span>
         <span className="pointer-events-none min-w-0 space-y-1">
           <span
             className={`block [overflow-wrap:anywhere] font-semibold tracking-tight ${compact ? "text-sm" : "text-lg"}`}
           >
-            {file?.name ?? "Drop a PDF here"}
+            {file?.name ?? format.title}
           </span>
+          {!file && "hint" in format && (
+            <span className="block text-xs text-muted-foreground">{format.hint}</span>
+          )}
           {file && (
             <span className="block text-xs text-muted-foreground">
               {formatBytes(file.size)}
@@ -80,7 +116,7 @@ export function PdfPicker({
           className={`${buttonVariants({ variant: "outline" })} pointer-events-none gap-2 ${compact ? "sm:ml-auto" : "bg-background"}`}
         >
           {!file && <ArrowUpFromLine className="size-4" aria-hidden="true" />}
-          {file ? "Change PDF" : "Choose PDF"}
+          {file ? format.change : format.choose}
         </span>
       </label>
     </div>

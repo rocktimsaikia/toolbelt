@@ -3,6 +3,13 @@ import Clipboard from "@/components/clipboard";
 import LazyCodeEditor from "@/components/lazy-code-editor";
 import PanelHeader from "@/components/panel-header";
 import ToolError from "@/components/tool-error";
+import {
+  editorInput,
+  editorOutput,
+  editorPair,
+  editorSecondPane,
+  workbench,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import type { Codegen } from "@/constants/codegen";
 import type { Tool } from "@/constants/tools";
@@ -73,10 +80,9 @@ export default function JsonCodegen({ tool, codegen, sampleOutput }: Props) {
   return (
     <div className="flex flex-col">
       <ToolsHeader tool={tool} />
-      <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0 lg:gap-x-6 justify-center">
-        {/* Fixed width: the editor fills its column, which would otherwise shrink to fit */}
-        <div className="flex w-full flex-col lg:w-[529px] lg:items-start">
-          <PanelHeader id="codegen-input" label="Input" format="JSON">
+      <div className={`${workbench} ${editorPair}`}>
+        <div className="min-w-0">
+          <PanelHeader variant="editor" id="codegen-input" label="Input" format="JSON">
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
               Root type
               <input
@@ -87,25 +93,40 @@ export default function JsonCodegen({ tool, codegen, sampleOutput }: Props) {
               />
             </label>
           </PanelHeader>
-          <LazyCodeEditor
-            value={input}
-            onChange={setInput}
-            language="json"
-            placeholder="Paste your JSON here..."
-            labelledBy="codegen-input"
-            errorId={error ? "codegen-error" : undefined}
-          />
+          <div className={editorInput}>
+            <LazyCodeEditor
+              fluid
+              value={input}
+              onChange={setInput}
+              language="json"
+              placeholder="Paste your JSON here..."
+              labelledBy="codegen-input"
+              errorId={error ? "codegen-error" : undefined}
+            />
+          </div>
           {error && (
-            <ToolError id="codegen-error" message={error.message} detail={error.detail} />
+            <div className="border-t border-border bg-destructive/5 px-4 pt-1 pb-3 sm:px-5">
+              <ToolError
+                id="codegen-error"
+                message={error.message}
+                detail={error.detail}
+              />
+            </div>
           )}
         </div>
-        <div className="flex flex-col items-start">
-          <PanelHeader id="codegen-output" label="Output" format={codegen.label}>
+        <div className={editorSecondPane}>
+          <PanelHeader
+            variant="editor"
+            id="codegen-output"
+            label="Output"
+            format={codegen.label}
+          >
             <Clipboard text={output} />
           </PanelHeader>
           <textarea
             aria-labelledby="codegen-output"
-            className="border border-border p-3 bg-muted text-foreground cursor-default font-mono text-sm w-full h-[380px] lg:w-[529px] lg:h-[485px]"
+            className={editorOutput}
+            wrap="off"
             value={output}
             readOnly
             spellCheck={false}

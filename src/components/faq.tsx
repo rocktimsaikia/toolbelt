@@ -1,4 +1,5 @@
 import type { Faq as FaqType } from "@/constants/faq";
+import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import type { FAQPage, WithContext } from "schema-dts";
 
@@ -29,7 +30,7 @@ export default function Faq({ faq, className = "" }: Props) {
   const jsonLd = generateFaqSchema(faq);
 
   return (
-    <article className={`mt-16 w-full max-w-2xl ${className}`}>
+    <article className={cn("mt-16 w-full max-w-2xl", className)}>
       {/* Schema.org FAQ markup */}
       <script
         type="application/ld+json"
