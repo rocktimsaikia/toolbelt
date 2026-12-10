@@ -22,6 +22,7 @@ type Props = {
   placeholder: string;
   labelledBy?: string;
   errorId?: string;
+  fluid?: boolean;
 };
 
 export default function LazyCodeEditor({
@@ -31,8 +32,10 @@ export default function LazyCodeEditor({
   placeholder,
   labelledBy,
   errorId,
+  fluid,
 }: Props) {
   const [isEditorLoaded, setIsEditorLoaded] = useState(false);
+  const [selection, setSelection] = useState<{ anchor: number; head: number }>();
 
   if (isEditorLoaded) {
     return (
@@ -43,20 +46,33 @@ export default function LazyCodeEditor({
         placeholder={placeholder}
         labelledBy={labelledBy}
         errorId={errorId}
+        fluid={fluid}
+        initialSelection={selection}
       />
     );
   }
 
   return (
     <textarea
-      className="border border-border p-3 bg-background text-foreground font-mono text-sm w-full h-[380px] lg:w-[529px] lg:h-[485px]"
+      className={
+        fluid
+          ? "block h-full w-full resize-none overflow-auto bg-background p-4 font-mono text-sm leading-relaxed text-foreground focus-visible:outline-offset-[-2px]"
+          : "border border-border p-3 bg-background text-foreground font-mono text-sm w-full h-[380px] lg:w-[529px] lg:h-[485px]"
+      }
       value={value}
       spellCheck={false}
       placeholder={placeholder}
       aria-labelledby={labelledBy}
       aria-invalid={errorId ? true : undefined}
       aria-describedby={errorId}
-      onFocus={() => setIsEditorLoaded(true)}
+      onFocus={(event) => {
+        if (fluid)
+          setSelection({
+            anchor: event.currentTarget.selectionStart,
+            head: event.currentTarget.selectionEnd,
+          });
+        setIsEditorLoaded(true);
+      }}
       onChange={(event) => onChange(event.target.value)}
     />
   );

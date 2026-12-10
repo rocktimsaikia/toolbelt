@@ -1,10 +1,10 @@
 "use client";
 
+import { useTheme } from "@/lib/theme";
 import { javascript } from "@codemirror/lang-javascript";
 import { json } from "@codemirror/lang-json";
 import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import type { Dispatch, SetStateAction } from "react";
-import { useTheme } from "@/lib/theme";
 
 // Define the supported languages
 const LANGUAGE_ENTRIES = [
@@ -27,6 +27,8 @@ type Props = {
   labelledBy?: string;
   // id of the ToolError describing the current error, if any
   errorId?: string;
+  fluid?: boolean;
+  initialSelection?: { anchor: number; head: number };
 };
 export default function TextAreaCodeEditor({
   value,
@@ -35,6 +37,8 @@ export default function TextAreaCodeEditor({
   placeholder,
   labelledBy,
   errorId,
+  fluid,
+  initialSelection,
 }: Props) {
   const extension = languageMap.get(language);
   const attributes = [
@@ -48,7 +52,11 @@ export default function TextAreaCodeEditor({
     <CodeMirror
       value={value}
       className="h-full w-full"
-      extensions={[extension as any, ...attributes]}
+      extensions={extension ? [extension, ...attributes] : attributes}
+      height={fluid ? "100%" : undefined}
+      autoFocus={fluid}
+      indentWithTab={!fluid}
+      selection={initialSelection}
       placeholder={placeholder}
       onChange={onChange}
       theme={theme}
