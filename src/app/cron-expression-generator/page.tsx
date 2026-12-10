@@ -3,6 +3,12 @@ import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
 import SegmentedControl from "@/components/segmented-control";
 import ToolError, { errorProps } from "@/components/tool-error";
+import {
+  analysisColumns,
+  analysisResult,
+  workbench,
+  workbenchBody,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import { Input } from "@/components/ui/input";
 import { TOOLS } from "@/constants/tools";
@@ -240,8 +246,8 @@ export default function CronExpressionGenerator() {
   return (
     <div>
       <ToolsHeader tool={TOOLS["cron-expression-generator"]} />
-      <div className="flex">
-        <div className="flex w-full max-w-2xl flex-col">
+      <div className={`${workbench} ${analysisColumns}`}>
+        <div className={workbenchBody}>
           <PanelHeader htmlFor="cron-input" label="Cron expression">
             <Clipboard text={cronExpression} />
           </PanelHeader>
@@ -262,7 +268,7 @@ export default function CronExpressionGenerator() {
             <legend className="mb-2 text-sm text-muted-foreground">
               Or build it field by field
             </legend>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
               {FIELDS.map((field, index) => {
                 const current = hasFiveParts ? parts[index] : "";
                 const known = field.options.some((option) => option.value === current);
@@ -291,7 +297,28 @@ export default function CronExpressionGenerator() {
             </div>
           </fieldset>
 
-          <div className="mt-6">
+          <label className="mt-6 flex flex-col gap-1 text-sm">
+            <span className="font-medium">Common schedules</span>
+            <select
+              value={preset?.expression ?? CUSTOM}
+              onChange={(e) => setCronExpression(e.target.value)}
+              className={selectClass}
+            >
+              {!preset && (
+                <option value={CUSTOM} disabled>
+                  Custom schedule
+                </option>
+              )}
+              {commonExamples.map((example) => (
+                <option key={example.title} value={example.expression}>
+                  {example.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className={analysisResult}>
+          <div>
             <PanelHeader id="cron-description" label="In plain English" />
             <p
               aria-labelledby="cron-description"
@@ -331,7 +358,7 @@ export default function CronExpressionGenerator() {
               )}
             </div>
             {/* Fixed height: the list fills in after mount without moving the page */}
-            <div className="min-h-[13.5rem] rounded border border-border text-sm">
+            <div className="min-h-[13.5rem] overflow-x-auto rounded border border-border text-sm">
               {runs.length > 0 ? (
                 <table aria-labelledby="cron-next-runs" className="w-full">
                   <thead>
@@ -371,26 +398,6 @@ export default function CronExpressionGenerator() {
               </p>
             )}
           </div>
-
-          <label className="mt-6 flex flex-col gap-1 text-sm">
-            <span className="font-medium">Common schedules</span>
-            <select
-              value={preset?.expression ?? CUSTOM}
-              onChange={(e) => setCronExpression(e.target.value)}
-              className={selectClass}
-            >
-              {!preset && (
-                <option value={CUSTOM} disabled>
-                  Custom schedule
-                </option>
-              )}
-              {commonExamples.map((example) => (
-                <option key={example.title} value={example.expression}>
-                  {example.title}
-                </option>
-              ))}
-            </select>
-          </label>
 
           {valid && (
             <section aria-labelledby="cron-platforms" className="mt-8">

@@ -2,6 +2,14 @@
 import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
 import ToolError, { errorProps } from "@/components/tool-error";
+import {
+  editorPair,
+  editorSecondPane,
+  textPane,
+  textResultPane,
+  workbench,
+  workbenchToolbar,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import { LANGUAGE_OPTIONS, TOOLS } from "@/constants/tools";
 import { useEffect, useState } from "react";
@@ -139,60 +147,62 @@ export default function NumbersToWords() {
   return (
     <div>
       <ToolsHeader tool={TOOLS["numbers-to-words"]} />
-      <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 lg:min-h-9">
-          <input
-            type="checkbox"
-            name="currency"
-            checked={currency}
-            onChange={() => setCurrency(!currency)}
-            className="h-4 w-4"
-          />
-          Show currency
-        </label>
-        <div className="flex items-center gap-2">
-          <label htmlFor="locale" className="text-muted-foreground">
-            Locale
+      <div className={workbench}>
+        <div className={workbenchToolbar}>
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 lg:min-h-9">
+            <input
+              type="checkbox"
+              name="currency"
+              checked={currency}
+              onChange={() => setCurrency(!currency)}
+              className="h-4 w-4"
+            />
+            Show currency
           </label>
-          <select
-            id="locale"
-            value={localeCode}
-            onChange={(event) => setLocaleCode(event.target.value)}
-            className="h-11 rounded border border-border bg-background px-2 text-sm hover:bg-muted lg:h-9"
-          >
-            {LANGUAGE_OPTIONS.map((lang) => (
-              <option key={lang.locale} value={lang.locale}>
-                {lang.country} ({lang.language}, {lang.locale})
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2">
+            <label htmlFor="locale" className="text-muted-foreground">
+              Locale
+            </label>
+            <select
+              id="locale"
+              value={localeCode}
+              onChange={(event) => setLocaleCode(event.target.value)}
+              className="h-11 rounded border border-border bg-background px-2 text-sm hover:bg-muted lg:h-9"
+            >
+              {LANGUAGE_OPTIONS.map((lang) => (
+                <option key={lang.locale} value={lang.locale}>
+                  {lang.country} ({lang.language}, {lang.locale})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-      </div>
-      <div className="flex flex-col gap-y-5 lg:flex-row lg:gap-x-6">
-        <div className="flex w-full flex-col items-start lg:w-auto">
-          <PanelHeader htmlFor="numbers-input" label="Number" />
-          <textarea
-            id="numbers-input"
-            {...errorProps("numbers-error", !!error)}
-            className="w-full lg:w-[530px] lg:h-[185px] border border-border rounded p-3 resize-none dark:bg-input/30 font-mono text-sm"
-            onChange={handleOnChange}
-            value={numbers}
-            spellCheck={false}
-            placeholder="Add numbers here…"
-          />
-          {error && <ToolError id="numbers-error" message={error} />}
-        </div>
-        <div className="flex w-full flex-col items-start lg:w-auto">
-          <PanelHeader id="words-output" label="In words">
-            <Clipboard text={words} />
-          </PanelHeader>
-          <textarea
-            aria-labelledby="words-output"
-            className="w-full lg:w-[530px] lg:h-[185px] border border-border rounded p-3 resize-none bg-muted text-foreground cursor-default font-mono text-sm"
-            value={words}
-            readOnly
-            placeholder="Words will appear here…"
-          />
+        <div className={editorPair}>
+          <div className="min-w-0">
+            <PanelHeader variant="editor" htmlFor="numbers-input" label="Number" />
+            <textarea
+              id="numbers-input"
+              {...errorProps("numbers-error", !!error)}
+              className={textPane}
+              onChange={handleOnChange}
+              value={numbers}
+              spellCheck={false}
+              placeholder="Add numbers here…"
+            />
+            {error && <ToolError id="numbers-error" message={error} />}
+          </div>
+          <div className={editorSecondPane}>
+            <PanelHeader variant="editor" id="words-output" label="In words">
+              <Clipboard text={words} />
+            </PanelHeader>
+            <textarea
+              aria-labelledby="words-output"
+              className={textResultPane}
+              value={words}
+              readOnly
+              placeholder="Words will appear here…"
+            />
+          </div>
         </div>
       </div>
     </div>

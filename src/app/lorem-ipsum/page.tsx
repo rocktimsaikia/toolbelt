@@ -1,12 +1,18 @@
 "use client";
 import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
+import {
+  workbench,
+  workbenchBody,
+  workbenchColumns,
+  workbenchSidebar,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TOOLS } from "@/constants/tools";
 import { RotateCw } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const LOREM_WORDS = [
   "lorem",
@@ -157,7 +163,7 @@ function generateLoremIpsum(
         }
       }
 
-      sentences.push(words.join(" ") + ".");
+      sentences.push(`${words.join(" ")}.`);
     }
 
     result.push(sentences.join(" "));
@@ -186,7 +192,7 @@ export default function LoremIpsumGenerator() {
   const [wordsPerSentence, setWordsPerSentence] = useState(8);
   const [startWithLorem, setStartWithLorem] = useState(true);
 
-  function handleGenerateText() {
+  const handleGenerateText = useCallback(() => {
     const generated = generateLoremIpsum(
       paragraphs,
       sentencesPerParagraph,
@@ -194,7 +200,7 @@ export default function LoremIpsumGenerator() {
       startWithLorem,
     );
     setLoremText(generated);
-  }
+  }, [paragraphs, sentencesPerParagraph, wordsPerSentence, startWithLorem]);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -202,25 +208,28 @@ export default function LoremIpsumGenerator() {
       return;
     }
     handleGenerateText();
-  }, [paragraphs, sentencesPerParagraph, wordsPerSentence, startWithLorem]);
+  }, [handleGenerateText]);
 
   return (
     <div>
       <ToolsHeader tool={TOOLS["lorem-ipsum"]} />
-      <div className="flex gap-x-6">
-        <div className="flex w-full flex-col items-start lg:w-[572px]">
+      <div className={`${workbench} ${workbenchColumns}`}>
+        <div className={workbenchBody}>
           <PanelHeader id="lorem-output" label="Placeholder text">
             <Clipboard text={loremText} />
           </PanelHeader>
           <textarea
             aria-labelledby="lorem-output"
-            className="w-full lg:w-[572px] lg:h-[300px] border border-border rounded p-3 resize-none bg-muted text-foreground cursor-default font-mono text-sm"
+            className="block h-56 w-full resize-y rounded-xl border border-border bg-muted/45 p-4 font-mono text-sm leading-relaxed text-foreground lg:h-72"
             value={loremText}
             readOnly
             placeholder="Your Lorem Ipsum text will appear here…"
-          ></textarea>
-          <div className="mt-4 flex lg:flex-row flex-col lg:space-y-0 space-y-4 items-start lg:gap-x-6 gap-y-2">
-            <div className="flex flex-col items-center max-w-[100px]">
+          />
+        </div>
+        <div className={workbenchSidebar}>
+          <h2 className="mb-4 text-sm font-semibold">Text settings</h2>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3 [&_input]:w-20 [&_input]:shrink-0 [&_label]:order-first">
               <Input
                 id="paragraphs"
                 type="number"
@@ -233,7 +242,7 @@ export default function LoremIpsumGenerator() {
                 Paragraphs
               </label>
             </div>
-            <div className="flex flex-col items-center max-w-[100px]">
+            <div className="flex items-center justify-between gap-3 [&_input]:w-20 [&_input]:shrink-0 [&_label]:order-first">
               <Input
                 id="sentences"
                 type="number"
@@ -248,7 +257,7 @@ export default function LoremIpsumGenerator() {
                 Sentences
               </label>
             </div>
-            <div className="flex flex-col items-center max-w-[100px]">
+            <div className="flex items-center justify-between gap-3 [&_input]:w-20 [&_input]:shrink-0 [&_label]:order-first">
               <Input
                 id="words"
                 type="number"
@@ -274,7 +283,10 @@ export default function LoremIpsumGenerator() {
               </label>
             </div>
           </div>
-          <Button className="mt-6 cursor-pointer" onClick={handleGenerateText}>
+          <Button
+            className="mt-5 h-11 bg-brand text-brand-foreground hover:bg-brand/90"
+            onClick={handleGenerateText}
+          >
             Generate New Text{" "}
             <RotateCw
               aria-hidden="true"

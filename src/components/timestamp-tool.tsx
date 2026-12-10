@@ -3,6 +3,12 @@ import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
 import SegmentedControl from "@/components/segmented-control";
 import ToolError, { errorProps } from "@/components/tool-error";
+import {
+  editorPair,
+  editorSecondPane,
+  workbench,
+  workbenchBody,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import type { Tool } from "@/constants/tools";
 import {
@@ -83,127 +89,137 @@ export default function TimestampTool({ tool }: { tool: Tool }) {
     "h-11 rounded border border-border bg-background px-2 text-sm hover:bg-muted lg:h-9";
 
   return (
-    <div className="max-w-3xl">
+    <div className="min-w-0">
       <ToolsHeader tool={tool} />
 
-      <section aria-labelledby="now-heading" className="rounded border border-border p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="now-heading" className="text-sm font-medium text-muted-foreground">
-            Current Unix time
-          </h2>
-          <Clipboard text={now === null ? "" : String(Math.floor(now / 1000))} />
-        </div>
-        <p className="mt-1 font-mono text-3xl font-semibold tabular-nums">
-          {now === null ? " " : Math.floor(now / 1000)}
-        </p>
-        <p className="mt-1 font-mono text-sm text-muted-foreground tabular-nums">
-          {now === null ? " " : `${now} ms · ${new Date(now).toISOString()}`}
-        </p>
-      </section>
-
-      <section aria-labelledby="to-date-heading" className="mt-10">
-        <h2 id="to-date-heading" className="text-xl font-semibold">
-          Timestamp to date
-        </h2>
-        <div className="mt-3">
-          <PanelHeader htmlFor="timestamp-input" label="Timestamp">
-            <button
-              type="button"
-              onClick={() => setInput(String(Math.floor(Date.now() / 1000)))}
-              className="inline-flex h-11 cursor-pointer items-center rounded border border-border px-3 text-sm font-medium transition-colors hover:bg-muted lg:h-9"
-            >
-              Use now
-            </button>
-          </PanelHeader>
-          <input
-            id="timestamp-input"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            {...errorProps("timestamp-error", !!error)}
-            className="h-11 w-full rounded border border-border px-3 font-mono dark:bg-input/30"
-          />
-          {error && <ToolError id="timestamp-error" message={error} />}
-          <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Read as</span>
-            <select
-              value={unitChoice}
-              onChange={(e) => setUnitChoice(e.target.value as "auto" | Unit)}
-              className={selectClass}
-            >
-              <option value="auto">Auto: {UNIT_NAMES[unit]}</option>
-              {UNITS.map((u) => (
-                <option key={u} value={u}>
-                  {UNIT_NAMES[u]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {date && ms !== null && (
-          <Rows
-            rows={[
-              ["UTC", date.toUTCString()],
-              ["ISO 8601", date.toISOString()],
-              [
-                "Your time zone",
-                now === null
-                  ? ""
-                  : date.toLocaleString(undefined, {
-                      dateStyle: "full",
-                      timeStyle: "long",
-                    }),
-              ],
-              ["Relative", now === null ? "" : relativeTime(ms, now), false],
-              ["Seconds", msToSeconds(ms)],
-              ["Milliseconds", String(ms)],
-            ]}
-          />
-        )}
-      </section>
-
-      <section aria-labelledby="to-timestamp-heading" className="mt-10">
-        <h2 id="to-timestamp-heading" className="text-xl font-semibold">
-          Date to timestamp
-        </h2>
-        <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
-          <div className="flex flex-col">
-            <PanelHeader htmlFor="date-input" label="Date and time" />
-            <input
-              id="date-input"
-              type="datetime-local"
-              step={1}
-              value={dateValue}
-              onChange={(e) => setDateValue(e.target.value)}
-              {...errorProps("date-error", !!dateError)}
-              className="h-11 rounded border border-border px-3 font-mono text-sm dark:bg-input/30 lg:h-9"
-            />
+      <div className={workbench}>
+        <section
+          aria-labelledby="now-heading"
+          className="border-b border-border bg-muted/65 p-4 sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="now-heading" className="text-sm font-medium text-muted-foreground">
+              Current Unix time
+            </h2>
+            <Clipboard text={now === null ? "" : String(Math.floor(now / 1000))} />
           </div>
-          <SegmentedControl
-            label="Time zone of the date"
-            name="date-zone"
-            value={zone}
-            options={[
-              { value: "utc", label: "UTC" },
-              { value: "local", label: "My time zone" },
-            ]}
-            onChange={setZone}
-          />
+          <p className="mt-1 font-mono text-3xl font-semibold text-brand tabular-nums">
+            {now === null ? " " : Math.floor(now / 1000)}
+          </p>
+          <p className="mt-1 break-words font-mono text-sm text-muted-foreground tabular-nums">
+            {now === null ? " " : `${now} ms · ${new Date(now).toISOString()}`}
+          </p>
+        </section>
+
+        <div className={editorPair}>
+          <section aria-labelledby="to-date-heading" className={workbenchBody}>
+            <h2 id="to-date-heading" className="text-xl font-semibold">
+              Timestamp to date
+            </h2>
+            <div className="mt-3">
+              <PanelHeader htmlFor="timestamp-input" label="Timestamp">
+                <button
+                  type="button"
+                  onClick={() => setInput(String(Math.floor(Date.now() / 1000)))}
+                  className="inline-flex h-11 cursor-pointer items-center rounded border border-border px-3 text-sm font-medium transition-colors hover:bg-muted lg:h-9"
+                >
+                  Use now
+                </button>
+              </PanelHeader>
+              <input
+                id="timestamp-input"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                spellCheck={false}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                {...errorProps("timestamp-error", !!error)}
+                className="h-11 w-full rounded border border-border px-3 font-mono dark:bg-input/30"
+              />
+              {error && <ToolError id="timestamp-error" message={error} />}
+              <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted-foreground">Read as</span>
+                <select
+                  value={unitChoice}
+                  onChange={(e) => setUnitChoice(e.target.value as "auto" | Unit)}
+                  className={selectClass}
+                >
+                  <option value="auto">Auto: {UNIT_NAMES[unit]}</option>
+                  {UNITS.map((u) => (
+                    <option key={u} value={u}>
+                      {UNIT_NAMES[u]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {date && ms !== null && (
+              <Rows
+                rows={[
+                  ["UTC", date.toUTCString()],
+                  ["ISO 8601", date.toISOString()],
+                  [
+                    "Your time zone",
+                    now === null
+                      ? ""
+                      : date.toLocaleString(undefined, {
+                          dateStyle: "full",
+                          timeStyle: "long",
+                        }),
+                  ],
+                  ["Relative", now === null ? "" : relativeTime(ms, now), false],
+                  ["Seconds", msToSeconds(ms)],
+                  ["Milliseconds", String(ms)],
+                ]}
+              />
+            )}
+          </section>
+
+          <section
+            aria-labelledby="to-timestamp-heading"
+            className={`${editorSecondPane} ${workbenchBody} bg-muted/35`}
+          >
+            <h2 id="to-timestamp-heading" className="text-xl font-semibold">
+              Date to timestamp
+            </h2>
+            <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
+              <div className="flex flex-col">
+                <PanelHeader htmlFor="date-input" label="Date and time" />
+                <input
+                  id="date-input"
+                  type="datetime-local"
+                  step={1}
+                  value={dateValue}
+                  onChange={(e) => setDateValue(e.target.value)}
+                  {...errorProps("date-error", !!dateError)}
+                  className="h-11 rounded border border-border px-3 font-mono text-sm dark:bg-input/30 lg:h-9"
+                />
+              </div>
+              <SegmentedControl
+                label="Time zone of the date"
+                name="date-zone"
+                value={zone}
+                options={[
+                  { value: "utc", label: "UTC" },
+                  { value: "local", label: "My time zone" },
+                ]}
+                onChange={setZone}
+              />
+            </div>
+            {dateError && <ToolError id="date-error" message={dateError} />}
+            {dateMs !== null && (
+              <Rows
+                rows={[
+                  ["Seconds", msToSeconds(dateMs)],
+                  ["Milliseconds", String(dateMs)],
+                  ["ISO 8601", new Date(dateMs).toISOString()],
+                ]}
+              />
+            )}
+          </section>
         </div>
-        {dateError && <ToolError id="date-error" message={dateError} />}
-        {dateMs !== null && (
-          <Rows
-            rows={[
-              ["Seconds", msToSeconds(dateMs)],
-              ["Milliseconds", String(dateMs)],
-              ["ISO 8601", new Date(dateMs).toISOString()],
-            ]}
-          />
-        )}
-      </section>
+      </div>
     </div>
   );
 }
