@@ -3,9 +3,17 @@ import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
 import SegmentedControl from "@/components/segmented-control";
 import ToolError, { errorProps } from "@/components/tool-error";
+import {
+  editorPair,
+  editorSecondPane,
+  textPane,
+  textResultPane,
+  workbench,
+  workbenchToolbar,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import { TOOLS } from "@/constants/tools";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 // btoa/atob only handle Latin-1, so go through UTF-8 bytes to support emoji and any script
 function encodeBase64(text: string) {
@@ -43,23 +51,13 @@ const SAMPLE = "Hello, Toolbelt! 👋";
 
 export default function Base64Converter() {
   const [inputString, setInputString] = useState(SAMPLE);
-  // Computed up front so the server HTML already has the output
-  const [outputString, setOutputString] = useState(() => encodeBase64(SAMPLE));
   const [encode, setEncode] = useState(true);
-  const [error, setError] = useState("");
-
-  function handleConversion() {
-    setError("");
-    try {
-      if (encode) {
-        setOutputString(encodeBase64(inputString));
-      } else {
-        setOutputString(decodeBase64(inputString));
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      setOutputString("");
-    }
+  let outputString = "";
+  let error = "";
+  try {
+    outputString = encode ? encodeBase64(inputString) : decodeBase64(inputString);
+  } catch (cause) {
+    error = cause instanceof Error ? cause.message : String(cause);
   }
 
   function handleConversionSwitch() {
@@ -68,62 +66,65 @@ export default function Base64Converter() {
     setEncode(!encode);
   }
 
-  useEffect(() => {
-    // Handle conversion when the input changes
-    handleConversion();
-  }, [inputString, encode]);
-
   return (
     <div>
       <ToolsHeader tool={TOOLS["base64-converter"]} />
-      <div className="mb-6">
-        <SegmentedControl
-          label="Direction"
-          name="base64-direction"
-          value={encode ? "encode" : "decode"}
-          options={[
-            { value: "encode", label: "Encode" },
-            { value: "decode", label: "Decode" },
-          ]}
-          onChange={(value) => {
-            if ((value === "encode") !== encode) handleConversionSwitch();
-          }}
-        />
-      </div>
-      <div className="flex lg:flex-row flex-col gap-y-5 lg:gap-y-0 lg:gap-x-6 justify-center">
-        <div className="flex flex-col items-start w-full">
-          <PanelHeader
-            htmlFor="base64-input"
-            label="Input"
-            format={encode ? "Text" : "Base64"}
+      <div className={workbench}>
+        <div className={workbenchToolbar}>
+          <SegmentedControl
+            label="Direction"
+            name="base64-direction"
+            value={encode ? "encode" : "decode"}
+            options={[
+              { value: "encode", label: "Encode" },
+              { value: "decode", label: "Decode" },
+            ]}
+            onChange={(value) => {
+              if ((value === "encode") !== encode) handleConversionSwitch();
+            }}
           />
-          <textarea
-            id="base64-input"
-            {...errorProps("base64-error", !!error)}
-            className="w-full h-20 lg:w-[530px] lg:h-[125px] border border-border rounded p-3 resize-none dark:bg-input/30 font-mono text-sm"
-            value={inputString}
-            spellCheck={false}
-            placeholder="Type your text here…"
-            onChange={(e) => setInputString(e.target.value)}
-          ></textarea>
-          {error && <ToolError id="base64-error" message={error} />}
         </div>
-        <div className="flex flex-col items-start">
-          <PanelHeader
-            id="base64-output"
-            label="Output"
-            format={encode ? "Base64" : "Text"}
-          >
-            <Clipboard text={outputString} />
-          </PanelHeader>
-          <textarea
-            aria-labelledby="base64-output"
-            className="w-full h-20 lg:w-[530px] lg:h-[125px] border border-border rounded p-3 resize-none bg-muted text-foreground cursor-default font-mono text-sm"
-            value={outputString}
-            spellCheck={false}
-            readOnly
-            placeholder="Output will appear here…"
-          ></textarea>
+        <div className={editorPair}>
+          <div className="min-w-0">
+            <PanelHeader
+              variant="editor"
+              htmlFor="base64-input"
+              label="Input"
+              format={encode ? "Text" : "Base64"}
+            />
+            <textarea
+              id="base64-input"
+              {...errorProps("base64-error", !!error)}
+              className={textPane}
+              value={inputString}
+              spellCheck={false}
+              placeholder="Type your text here…"
+              onChange={(e) => setInputString(e.target.value)}
+            />
+            {error && (
+              <div className="border-t border-border bg-destructive/5 px-4 pt-1 pb-3">
+                <ToolError id="base64-error" message={error} />
+              </div>
+            )}
+          </div>
+          <div className={editorSecondPane}>
+            <PanelHeader
+              variant="editor"
+              id="base64-output"
+              label="Output"
+              format={encode ? "Base64" : "Text"}
+            >
+              <Clipboard text={outputString} />
+            </PanelHeader>
+            <textarea
+              aria-labelledby="base64-output"
+              className={textResultPane}
+              value={outputString}
+              spellCheck={false}
+              readOnly
+              placeholder="Output will appear here…"
+            />
+          </div>
         </div>
       </div>
     </div>

@@ -4,9 +4,15 @@ import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
 import SegmentedControl from "@/components/segmented-control";
 import ToolError, { errorProps } from "@/components/tool-error";
+import {
+  editorPair,
+  editorSecondPane,
+  textPane,
+  textResultPane,
+  workbench,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import { TOOLS, type Tool } from "@/constants/tools";
-import { ArrowLeft, ArrowUp } from "lucide-react";
 import {
   camelCase,
   capitalCase,
@@ -17,6 +23,7 @@ import {
   snakeCase,
 } from "change-case";
 import clsx from "clsx";
+import { ArrowLeft, ArrowUp } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -217,7 +224,7 @@ function unescapeHtml(value: string) {
 let carriedInput: string | undefined;
 
 const fieldClass =
-  "w-full rounded border border-input p-3 font-mono text-sm dark:bg-input/30 lg:w-[530px]";
+  "w-full rounded border border-input p-3 font-mono text-sm dark:bg-input/30";
 
 function Checkbox({
   checked,
@@ -346,11 +353,8 @@ export default function TextUtilities({ initialMode: mode, tool }: Props) {
       <ToolsHeader tool={tool} />
 
       {/* inline-size containment stops the unwrapped mobile row from widening the page */}
-      <nav
-        aria-label="Text tools"
-        className="mx-auto max-w-[1084px] [contain:inline-size]"
-      >
-        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+      <nav aria-label="Text tools" className="mb-5 [contain:inline-size]">
+        <ul className="flex gap-2 overflow-x-auto p-1 lg:flex-wrap">
           {(Object.keys(textUtilityModes) as TextUtilityMode[]).map((utilityMode) => (
             <li key={utilityMode} className="shrink-0">
               <Link
@@ -373,125 +377,130 @@ export default function TextUtilities({ initialMode: mode, tool }: Props) {
       </nav>
 
       {/* Options sit above the text so they are read, and tabbed to, before the result */}
-      <div className="mx-auto mt-8 flex max-w-[1084px] flex-col gap-4">
-        {mode === "case-converter" && (
-          <div className="flex flex-col gap-2">
-            {CASE_GROUPS.map((group) => (
-              <fieldset key={group.label} className="flex flex-wrap items-center gap-2">
-                <legend className="sr-only">{group.label} formats</legend>
-                <span
-                  aria-hidden="true"
-                  className="w-10 text-xs font-medium text-muted-foreground"
-                >
-                  {group.label}
-                </span>
-                {group.options.map((caseType) => (
-                  <button
-                    key={caseType}
-                    type="button"
-                    aria-pressed={selectedCase === caseType}
-                    onClick={() => setSelectedCase(caseType)}
-                    className={clsx(
-                      "h-11 rounded border px-3 font-mono text-sm transition-colors lg:h-8",
-                      selectedCase === caseType
-                        ? "border-brand bg-brand text-brand-foreground"
-                        : "border-border bg-card text-foreground hover:bg-muted",
-                    )}
+      <div className={workbench}>
+        <div className="space-y-3 border-b border-border bg-muted/65 p-4 sm:px-5">
+          {mode === "case-converter" && (
+            <div className="flex flex-col gap-2">
+              {CASE_GROUPS.map((group) => (
+                <fieldset key={group.label} className="flex flex-wrap items-center gap-2">
+                  <legend className="sr-only">{group.label} formats</legend>
+                  <span
+                    aria-hidden="true"
+                    className="w-10 text-xs font-medium text-muted-foreground"
                   >
-                    {caseType}
-                  </button>
-                ))}
-              </fieldset>
-            ))}
-          </div>
-        )}
-
-        {mode === "text-trimmer" && (
-          <div className="flex flex-wrap gap-x-6">
-            <Checkbox checked={removeLeading} onChange={setRemoveLeading}>
-              Remove leading spaces (left trim)
-            </Checkbox>
-            <Checkbox checked={removeTrailing} onChange={setRemoveTrailing}>
-              Remove trailing spaces (right trim)
-            </Checkbox>
-          </div>
-        )}
-
-        {mode === "line-break-remover" && (
-          <SegmentedControl
-            label="Line breaks"
-            name="line-breaks"
-            value={preserveParagraphs ? "keep" : "join"}
-            options={[
-              { value: "keep", label: "Keep paragraphs" },
-              { value: "join", label: "Join everything" },
-            ]}
-            onChange={(value) => setPreserveParagraphs(value === "keep")}
-          />
-        )}
-
-        {mode === "find-replace" && (
-          <div className="flex flex-col gap-3">
-            <div className="grid gap-3 lg:grid-cols-2 lg:gap-6">
-              <div className="flex flex-col">
-                <label htmlFor="find-text" className="mb-1 text-sm font-medium">
-                  Find
-                </label>
-                <input
-                  id="find-text"
-                  type="text"
-                  className={clsx(fieldClass, "h-11 lg:h-10")}
-                  value={findText}
-                  placeholder="Text to find…"
-                  onChange={(e) => setFindText(e.target.value)}
-                />
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor="replace-text" className="mb-1 text-sm font-medium">
-                  Replace with
-                </label>
-                <input
-                  id="replace-text"
-                  type="text"
-                  className={clsx(fieldClass, "h-11 lg:h-10")}
-                  value={replaceText}
-                  placeholder="Leave empty to delete matches"
-                  onChange={(e) => setReplaceText(e.target.value)}
-                />
-              </div>
+                    {group.label}
+                  </span>
+                  {group.options.map((caseType) => (
+                    <button
+                      key={caseType}
+                      type="button"
+                      aria-pressed={selectedCase === caseType}
+                      onClick={() => setSelectedCase(caseType)}
+                      className={clsx(
+                        "h-11 rounded border px-3 font-mono text-sm transition-colors lg:h-8",
+                        selectedCase === caseType
+                          ? "border-brand bg-brand text-brand-foreground"
+                          : "border-border bg-card text-foreground hover:bg-muted",
+                      )}
+                    >
+                      {caseType}
+                    </button>
+                  ))}
+                </fieldset>
+              ))}
             </div>
+          )}
+
+          {mode === "text-trimmer" && (
             <div className="flex flex-wrap gap-x-6">
-              <Checkbox checked={caseSensitive} onChange={setCaseSensitive}>
-                Case sensitive
+              <Checkbox checked={removeLeading} onChange={setRemoveLeading}>
+                Remove leading spaces (left trim)
               </Checkbox>
-              <Checkbox checked={wholeWord} onChange={setWholeWord}>
-                Match whole word only
+              <Checkbox checked={removeTrailing} onChange={setRemoveTrailing}>
+                Remove trailing spaces (right trim)
               </Checkbox>
             </div>
-          </div>
-        )}
+          )}
 
-        {mode === "html-escape" && (
-          <SegmentedControl
-            label="Direction"
-            name="html-direction"
-            value={shouldEscape ? "escape" : "unescape"}
-            options={[
-              { value: "escape", label: "Escape" },
-              { value: "unescape", label: "Unescape" },
-            ]}
-            onChange={(value) => setShouldEscape(value === "escape")}
-          />
-        )}
+          {mode === "line-break-remover" && (
+            <SegmentedControl
+              label="Line breaks"
+              name="line-breaks"
+              value={preserveParagraphs ? "keep" : "join"}
+              options={[
+                { value: "keep", label: "Keep paragraphs" },
+                { value: "join", label: "Join everything" },
+              ]}
+              onChange={(value) => setPreserveParagraphs(value === "keep")}
+            />
+          )}
 
-        <div className="flex flex-col gap-y-6 lg:flex-row lg:gap-x-6">
-          <div className="flex w-full flex-col lg:w-auto">
-            <PanelHeader htmlFor="text-input" label={modeConfig.inputLabel} />
+          {mode === "find-replace" && (
+            <div className="flex flex-col gap-3">
+              <div className="grid gap-3 lg:grid-cols-2 lg:gap-6">
+                <div className="flex flex-col">
+                  <label htmlFor="find-text" className="mb-1 text-sm font-medium">
+                    Find
+                  </label>
+                  <input
+                    id="find-text"
+                    type="text"
+                    className={clsx(fieldClass, "h-11 lg:h-10")}
+                    value={findText}
+                    placeholder="Text to find…"
+                    onChange={(e) => setFindText(e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col">
+                  <label htmlFor="replace-text" className="mb-1 text-sm font-medium">
+                    Replace with
+                  </label>
+                  <input
+                    id="replace-text"
+                    type="text"
+                    className={clsx(fieldClass, "h-11 lg:h-10")}
+                    value={replaceText}
+                    placeholder="Leave empty to delete matches"
+                    onChange={(e) => setReplaceText(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-x-6">
+                <Checkbox checked={caseSensitive} onChange={setCaseSensitive}>
+                  Case sensitive
+                </Checkbox>
+                <Checkbox checked={wholeWord} onChange={setWholeWord}>
+                  Match whole word only
+                </Checkbox>
+              </div>
+            </div>
+          )}
+
+          {mode === "html-escape" && (
+            <SegmentedControl
+              label="Direction"
+              name="html-direction"
+              value={shouldEscape ? "escape" : "unescape"}
+              options={[
+                { value: "escape", label: "Escape" },
+                { value: "unescape", label: "Unescape" },
+              ]}
+              onChange={(value) => setShouldEscape(value === "escape")}
+            />
+          )}
+        </div>
+        <div className={editorPair}>
+          <div className="min-w-0">
+            <PanelHeader
+              variant="editor"
+              htmlFor="text-input"
+              label={modeConfig.inputLabel}
+            />
             <textarea
               id="text-input"
               {...errorProps("text-error", !!error)}
               ref={inputRef}
-              className={clsx(fieldClass, "h-32 resize-y lg:h-[160px]")}
+              className={textPane}
               value={inputString}
               spellCheck={false}
               placeholder={
@@ -501,11 +510,15 @@ export default function TextUtilities({ initialMode: mode, tool }: Props) {
               }
               onChange={(e) => setInputString(e.target.value)}
             />
-            {error && <ToolError id="text-error" message={error} />}
+            {error && (
+              <div className="border-t border-border bg-destructive/5 px-4 pt-1 pb-3">
+                <ToolError id="text-error" message={error} />
+              </div>
+            )}
           </div>
 
-          <div className="flex w-full flex-col lg:w-auto">
-            <PanelHeader id="output-heading" label="Output">
+          <div className={editorSecondPane}>
+            <PanelHeader variant="editor" id="output-heading" label="Output">
               <button
                 type="button"
                 onClick={handleApplyToInput}
@@ -528,10 +541,7 @@ export default function TextUtilities({ initialMode: mode, tool }: Props) {
             </PanelHeader>
             <textarea
               aria-labelledby="output-heading"
-              className={clsx(
-                fieldClass,
-                "h-32 resize-y bg-muted text-foreground lg:h-[160px]",
-              )}
+              className={textResultPane}
               value={outputString}
               readOnly
               spellCheck={false}
@@ -542,7 +552,7 @@ export default function TextUtilities({ initialMode: mode, tool }: Props) {
               }
             />
             <p
-              className="mt-2 min-h-5 text-sm text-muted-foreground"
+              className="min-h-9 px-4 py-2 text-sm text-muted-foreground"
               aria-live={mode === "find-replace" ? "polite" : undefined}
             >
               {status}

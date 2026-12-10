@@ -2,6 +2,12 @@
 import Clipboard from "@/components/clipboard";
 import PanelHeader from "@/components/panel-header";
 import ToolError, { errorProps } from "@/components/tool-error";
+import {
+  analysisColumns,
+  analysisResult,
+  workbench,
+  workbenchBody,
+} from "@/components/tool-workbench";
 import ToolsHeader from "@/components/tools-header";
 import { TOOLS } from "@/constants/tools";
 import { type DecodedJwt, TIME_CLAIMS, decodeJwt, expiryStatus } from "@/lib/jwt.ts";
@@ -64,55 +70,66 @@ export default function JwtDecoder() {
   const status = jwt ? STATUS[expiryStatus(jwt.payload)] : null;
 
   return (
-    <div className="w-full max-w-4xl">
+    <div className="min-w-0">
       <ToolsHeader tool={TOOLS["jwt-decoder"]} />
-      <div>
-        <PanelHeader htmlFor="jwt-input" label="Token" />
-        <textarea
-          id="jwt-input"
-          {...errorProps("jwt-error", !!error)}
-          className="h-32 w-full resize-y break-all rounded border border-border p-3 font-mono text-sm dark:bg-input/30"
-          value={input}
-          spellCheck={false}
-          placeholder="Paste a JWT (eyJ…), with or without the Bearer prefix"
-          onChange={(e) => setInput(e.target.value)}
-        />
-        {error && <ToolError id="jwt-error" message={error} />}
-      </div>
-
-      {jwt && status && (
-        <div className="mt-8 flex flex-col gap-8">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <span
-              className={clsx("rounded border px-2 py-0.5 font-medium", status.className)}
-            >
-              {status.label}
-            </span>
-            {times.map((claim) => (
-              <span key={claim} className="text-muted-foreground">
-                {TIME_CLAIMS[claim]}{" "}
-                <span className="font-mono text-foreground">
-                  {formatTime(jwt.payload[claim] as number)}
-                </span>
-              </span>
-            ))}
-          </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <JsonBlock title="Header" value={jwt.header} />
-            <JsonBlock title="Payload" value={jwt.payload} />
-          </div>
-          <div>
-            <PanelHeader label="Signature" />
-            <p className="break-all rounded border border-border bg-muted p-3 font-mono text-sm text-foreground">
-              {jwt.signature || "(empty: this token is unsigned)"}
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Not verified. Decoding only reads the token, so anyone could have edited
-              these claims. Your server must check the signature before trusting them.
-            </p>
-          </div>
+      <div className={`${workbench} ${analysisColumns}`}>
+        <div className={workbenchBody}>
+          <PanelHeader htmlFor="jwt-input" label="Token" />
+          <textarea
+            id="jwt-input"
+            {...errorProps("jwt-error", !!error)}
+            className="h-32 w-full resize-y break-all rounded border border-border p-3 font-mono text-sm dark:bg-input/30"
+            value={input}
+            spellCheck={false}
+            placeholder="Paste a JWT (eyJ…), with or without the Bearer prefix"
+            onChange={(e) => setInput(e.target.value)}
+          />
+          {error && <ToolError id="jwt-error" message={error} />}
         </div>
-      )}
+
+        <div className={analysisResult}>
+          {jwt && status ? (
+            <div className="min-w-0 space-y-6">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <span
+                  className={clsx(
+                    "rounded border px-2 py-0.5 font-medium",
+                    status.className,
+                  )}
+                >
+                  {status.label}
+                </span>
+                {times.map((claim) => (
+                  <span key={claim} className="text-muted-foreground">
+                    {TIME_CLAIMS[claim]}{" "}
+                    <span className="font-mono text-foreground">
+                      {formatTime(jwt.payload[claim] as number)}
+                    </span>
+                  </span>
+                ))}
+              </div>
+              <div className="grid min-w-0 gap-6 xl:grid-cols-2">
+                <JsonBlock title="Header" value={jwt.header} />
+                <JsonBlock title="Payload" value={jwt.payload} />
+              </div>
+              <div>
+                <PanelHeader label="Signature" />
+                <p className="break-all rounded border border-border bg-muted p-3 font-mono text-sm text-foreground">
+                  {jwt.signature || "(empty: this token is unsigned)"}
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Not verified. Decoding only reads the token, so anyone could have edited
+                  these claims. Your server must check the signature before trusting them.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              The decoded header and payload appear here.
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -19,6 +19,14 @@ export const workbenchToolbar =
 export const workbenchStatus =
   "min-h-12 border-t border-border bg-muted/45 px-4 py-3 sm:px-5";
 
+const textArea =
+  "block h-40 w-full min-w-0 resize-y overflow-auto p-4 font-mono text-sm leading-relaxed text-foreground focus-visible:outline-offset-[-2px] sm:h-48";
+export const textPane = `${textArea} bg-background`;
+export const textResultPane = `${textArea} bg-muted/35`;
+export const analysisColumns = "grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]";
+export const analysisResult =
+  "min-w-0 space-y-6 border-t border-border bg-muted/45 p-4 sm:p-6 lg:border-l lg:border-t-0";
+
 export default function ToolWorkbenchHeader({
   tool,
   trust,
