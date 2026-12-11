@@ -32,9 +32,29 @@ const defaultObject = `const User = {
     lastLogin: null
   };`;
 
+// Generated from the default demo object so the first render includes its output.
+const defaultOutput = `interface User {
+  id: number;
+  name: string;
+  email: string;
+  age: number;
+  isActive: boolean;
+  address: Address;
+  hobbies: string[];
+  joinDate: Date;
+  lastLogin: null;
+}
+
+interface Address {
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+}`;
+
 export default function JsonToTypes() {
   const [inputString, setInputString] = useState(defaultObject);
-  const [outputString, setOutputString] = useState("");
+  const [outputString, setOutputString] = useState(defaultOutput);
   const [error, setError] = useState<{ message: string; detail: string } | null>(null);
 
   useEffect(() => {
