@@ -1,6 +1,6 @@
 // Self-check for cron.ts. Run: node src/lib/cron.check.mjs
 import assert from "node:assert/strict";
-import { nextRuns, toAws, toSpring } from "./cron.ts";
+import { nextRuns, toAws, toGitHubActions, toSpring } from "./cron.ts";
 
 const iso = (dates) => dates.map((d) => d.toISOString().slice(0, 16));
 // Wed, Jan 14, 2026, 10:07 UTC
@@ -63,5 +63,13 @@ assert.ok(toAws("0 9 15 * 1").error);
 assert.ok(toAws("0 9 * * */2").error);
 
 assert.equal(toSpring("*/5 * * * *"), '@Scheduled(cron = "0 */5 * * * *")');
+
+assert.equal(toGitHubActions("0 10 * * 0"), 'on:\n  schedule:\n    - cron: "0 10 * * 0"');
+process.env.TZ = "Asia/Kolkata";
+assert.deepEqual(iso(nextRuns("0 10 * * 0", 1, FROM, false)), ["2026-01-18T04:30"]);
+assert.equal(
+  toGitHubActions("0 10 * * 0", "Asia/Kolkata"),
+  'on:\n  schedule:\n    - cron: "0 10 * * 0"\n      timezone: "Asia/Kolkata"',
+);
 
 console.log("cron.ts: all checks passed");

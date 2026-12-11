@@ -22,6 +22,17 @@ class ScanError extends Error {
 const QUOTES = "Use double quotes. JSON strings and keys need \" instead of '.";
 const COMMENT = "JSON doesn't allow comments. Remove the // or /* */ part.";
 
+// Compare decimal values without rounding the input to a JavaScript number.
+function normalizeDecimal(value: string) {
+  const [mantissa, exponent = "0"] = value.split(/[eE]/);
+  const [whole, fraction = ""] = mantissa.replace(/^-/, "").split(".");
+  const digits = (whole + fraction).replace(/^0+/, "");
+  if (!digits) return "0";
+  const significant = digits.replace(/0+$/, "");
+  const scale = Number(exponent) - fraction.length + digits.length - significant.length;
+  return `${value.startsWith("-") ? "-" : ""}${significant}e${scale}`;
+}
+
 // A small scanner for the JSON grammar. Browsers word JSON.parse errors differently and
 // some leave out the position, so this finds the first problem itself and says what is
 // wrong in plain words. JSON.parse still does the real parsing once this passes.
@@ -79,11 +90,20 @@ function scan(text: string): string[] {
     if (!found)
       fail("This number isn't valid JSON. Use digits, such as 42, -1.5, or 2e10.");
     else {
-      i += found[0].length;
-      const n = Number(found[0]);
-      if (/^-?\d+$/.test(found[0]) && !Number.isSafeInteger(n)) {
+      const token = found[0];
+      i += token.length;
+      const n = Number(token);
+      if (!Number.isFinite(n)) {
         warnings.push(
-          `${found[0]} is too large to keep exactly and becomes ${n}. Quote it as a string to keep every digit.`,
+          `${token} is outside JavaScript's finite number range and becomes null when formatted. Quote it as a string to keep the value.`,
+        );
+      } else if (normalizeDecimal(token) !== normalizeDecimal(String(n))) {
+        warnings.push(
+          `${token} cannot be stored safely as a JavaScript number and becomes ${n} when formatted. Quote it as a string to keep every digit.`,
+        );
+      } else if (Number.isInteger(n) && !Number.isSafeInteger(n)) {
+        warnings.push(
+          `${token} is outside JavaScript's safe integer range. Quote it as a string to keep every digit.`,
         );
       }
     }

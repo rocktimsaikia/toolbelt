@@ -161,6 +161,11 @@ export function toAws(expression: string): Conversion {
   };
 }
 
+export function toGitHubActions(expression: string, timeZone?: string) {
+  const cron = `on:\n  schedule:\n    - cron: "${expression}"`;
+  return timeZone ? `${cron}\n      timezone: "${timeZone}"` : cron;
+}
+
 // Spring @Scheduled adds a seconds field in front
 export const toSpring = (expression: string) =>
   `@Scheduled(cron = "0 ${expression.trim().split(/\s+/).join(" ")}")`;

@@ -95,6 +95,10 @@ assert.match(
   parseJson('{"id": 12345678901234567890}').warnings[0],
   /becomes 12345678901234567000/,
 );
+assert.match(parseJson('{"id": 9.007199254740993e15}').warnings[0], /9007199254740992/);
+assert.match(parseJson('{"v": 1e400}').warnings[0], /becomes null/);
+assert.match(parseJson('{"v": 1e-400}').warnings[0], /becomes 0/);
+assert.deepEqual(parseJson('{"v": 1.5e-3, "w": 2E+2}').warnings, []);
 assert.match(parseJson('{"a": 1, "a": 2}').warnings[0], /"a" appears twice/);
 assert.deepEqual(parseJson('{"a": {"a": 1}, "n": 9007199254740991}').warnings, []);
 

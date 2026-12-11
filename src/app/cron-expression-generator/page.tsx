@@ -12,7 +12,7 @@ import {
 import ToolsHeader from "@/components/tools-header";
 import { Input } from "@/components/ui/input";
 import { TOOLS } from "@/constants/tools";
-import { nextRuns, toAws, toSpring } from "@/lib/cron";
+import { nextRuns, toAws, toGitHubActions, toSpring } from "@/lib/cron";
 import cronstrue from "cronstrue";
 import { useEffect, useState } from "react";
 
@@ -407,9 +407,14 @@ export default function CronExpressionGenerator() {
               <div className="flex flex-col gap-5">
                 <Snippet
                   title="GitHub Actions"
-                  code={`on:\n  schedule:\n    - cron: "${normalized}"`}
+                  code={toGitHubActions(
+                    normalized,
+                    effectiveZone === "local" ? localZone : undefined,
+                  )}
                   note={[
-                    "Runs in UTC by default, on the default branch.",
+                    effectiveZone === "local" && localZone
+                      ? `Runs in ${localZone}, on the default branch.`
+                      : "Runs in UTC by default, on the default branch.",
                     tooFrequent &&
                       "GitHub runs schedules at most once every 5 minutes, so this runs less often than written.",
                     usesLast &&

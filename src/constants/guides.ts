@@ -905,7 +905,7 @@ export const GUIDES: Partial<Record<Slug, Guide>> = {
         list: [
           {
             term: "GitHub Actions.",
-            text: "Standard five fields under on.schedule.cron, evaluated in UTC by default. Scheduled workflows run at most once every 5 minutes, run on the latest commit of the default branch, and can start late when GitHub is busy.",
+            text: "Standard five fields under on.schedule.cron. GitHub uses UTC by default. Choose local time to include your time zone in the snippet. Scheduled workflows run at most once every 5 minutes, run on the latest commit of the default branch, and can start late when GitHub is busy.",
           },
           {
             term: "Kubernetes CronJob.",
@@ -1519,8 +1519,8 @@ export const GUIDES: Partial<Record<Slug, Guide>> = {
           },
           { term: "Escapes.", text: "\\u00e9 is written as é." },
           {
-            term: "Large integers.",
-            text: "Very large integers, beyond 9,007,199,254,740,991, lose precision when JSON is read. The tool shows a note when that happens; store long IDs as strings to keep every digit.",
+            term: "Number precision.",
+            text: 'JavaScript can round large integers and numbers written in exponent form. Numbers beyond its finite range format as null. The tool warns about these changes. Save a long ID as a string, such as "9007199254740993", to keep every digit.',
           },
           {
             term: "Duplicate keys.",
